@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - سوليد فرايد تشيكن</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <style>
+        /* تنسيقات إضافية للوحة التحكم */
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            width: 250px;
+            background: var(--secondary-black);
+            padding: 2rem 0;
+            border-left: 2px solid var(--gold-primary);
+        }
+
+        .admin-logo {
+            text-align: center;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .admin-logo img {
+            width: 80px;
+            height: auto;
+        }
+
+        .admin-logo h3 {
+            color: var(--gold-primary);
+            margin-top: 0.5rem;
+        }
+
+        .admin-nav {
+            list-style: none;
+        }
+
+        .admin-nav li {
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-nav a {
+            display: block;
+            padding: 0.75rem 1.5rem;
+            color: var(--white);
+            text-decoration: none;
+            transition: all var(--transition-fast);
+            border-right: 3px solid transparent;
+        }
+
+        .admin-nav a:hover,
+        .admin-nav a.active {
+            background: var(--primary-black);
+            border-right-color: var(--gold-primary);
+            color: var(--gold-primary);
+        }
+
+        .admin-nav a i {
+            margin-left: 0.5rem;
+        }
+
+        .admin-main {
+            flex: 1;
+            padding: 2rem;
+            background: var(--primary-black);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-dark);
+        }
+
+        .admin-header h1 {
+            color: var(--gold-primary);
+        }
+
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .admin-user span {
+            color: var(--gold-primary);
+        }
+
+        .admin-logout {
+            background: var(--red-primary);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--secondary-black);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 3px solid var(--gold-primary);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gold-primary);
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            color: var(--gray-medium);
+        }
+
+        .recent-orders {
+            background: var(--secondary-black);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            color: var(--gold-primary);
+        }
+
+        .view-all {
+            color: var(--gold-primary);
+            text-decoration: none;
+        }
+
+        .order-row {
+            display: grid;
+            grid-template-columns: auto 1fr auto auto;
+            gap: 1rem;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-dark);
+        }
+
+        .order-row:last-child {
+            border-bottom: none;
+        }
+
+        .order-row:hover {
+            background: var(--primary-black);
+        }
+
+        .order-status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .quick-action-btn {
+            background: var(--secondary-black);
+            border: 1px solid var(--gold-primary);
+            padding: 1rem;
+            border-radius: 8px;
+            color: var(--white);
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .quick-action-btn:hover {
+            background: var(--gold-primary);
+            color: var(--primary-black);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- القائمة الجانبية -->
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                <img src="../assets/logo.png" alt="سوليد فرايد تشيكن">
+                <h3>سوليد فرايد تشيكن</h3>
+            </div>
+            
+            <ul class="admin-nav">
+                <li><a href="dashboard.html" class="active"><i>📊</i> الرئيسية</a></li>
+                <li><a href="orders.html"><i>📦</i> الطلبات</a></li>
+                <li><a href="menu.html"><i>🍗</i> إدارة القائمة</a></li>
+                <li><a href="customers.html"><i>👥</i> العملاء</a></li>
+                <li><a href="whatsapp-logs.html"><i>📱</i> سجل الواتساب</a></li>
+                <li><a href="settings.html"><i>⚙️</i> الإعدادات</a></li>
+            </ul>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>مرحباً بك في لوحة التحكم</h1>
+                <div class="admin-user">
+                    <span id="adminName">المسؤول</span>
+                    <button class="admin-logout" id="logoutBtn">تسجيل الخروج</button>
+                </div>
+            </div>
+
+            <!-- إحصائيات سريعة -->
+            <div class="stats-grid">
+                <div class="stat-card fade-in">
+                    <div class="stat-label">طلبات اليوم</div>
+                    <div class="stat-value" id="todayOrders">0</div>
+                </div>
+                <div class="stat-card fade-in">
+                    <div class="stat-label">طلبات قيد الانتظار</div>
+                    <div class="stat-value" id="pendingOrders">0</div>
+                </div>
+                <div class="stat-card fade-in">
+                    <div class="stat-label">إجمالي الإيرادات</div>
+                    <div class="stat-value" id="totalRevenue">0 ج.م</div>
+                </div>
+                <div class="stat-card fade-in">
+                    <div class="stat-label">العملاء الجدد</div>
+                    <div class="stat-value" id="newCustomers">0</div>
+                </div>
+            </div>
+
+            <!-- أحدث الطلبات -->
+            <div class="recent-orders">
+                <div class="section-header">
+                    <h2>أحدث الطلبات</h2>
+                    <a href="orders.html" class="view-all">عرض الكل ←</a>
+                </div>
+                
+                <div class="orders-list" id="recentOrdersList">
+                    <!-- يتم تحميل الطلبات هنا -->
+                </div>
+            </div>
+
+            <!-- إجراءات سريعة -->
+            <div class="quick-actions">
+                <button class="quick-action-btn" onclick="window.location.href='orders.html?status=new'">
+                    طلبات جديدة
+                </button>
+                <button class="quick-action-btn" onclick="window.location.href='menu.html?action=add'">
+                    إضافة صنف جديد
+                </button>
+                <button class="quick-action-btn" onclick="window.location.href='whatsapp-logs.html'">
+                    التحقق من رسائل الواتساب
+                </button>
+                <button class="quick-action-btn" onclick="window.location.href='reports.html'">
+                    تقارير المبيعات
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // التحقق من صلاحية المسؤول
+        document.addEventListener('DOMContentLoaded', function() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!user || user.role !== 'admin') {
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            document.getElementById('adminName').textContent = user.full_name || 'المسؤول';
+            loadDashboardData();
+        });
+
+        // تحميل بيانات لوحة التحكم
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/api/admin/dashboard', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateStats(data.stats);
+                    updateRecentOrders(data.recentOrders);
+                }
+            } catch (error) {
+                showError('حدث خطأ في تحميل البيانات');
+            }
+        }
+
+        function updateStats(stats) {
+            document.getElementById('todayOrders').textContent = stats.todayOrders || 0;
+            document.getElementById('pendingOrders').textContent = stats.pendingOrders || 0;
+            document.getElementById('totalRevenue').textContent = (stats.totalRevenue || 0) + ' ج.م';
+            document.getElementById('newCustomers').textContent = stats.newCustomers || 0;
+        }
+
+        function updateRecentOrders(orders) {
+            const container = document.getElementById('recentOrdersList');
+            
+            if (!orders || orders.length === 0) {
+                container.innerHTML = '<p class="no-data">لا توجد طلبات حديثة</p>';
+                return;
+            }
+
+            const statusLabels = {
+                'CREATED': 'تم إنشاء الطلب',
+                'CONFIRMED': 'تم التأكيد',
+                'ASSIGNED': 'مع عامل التوصيل',
+                'OUT_FOR_DELIVERY': 'في الطريق',
+                'DELIVERED': 'تم التسليم',
+                'CANCELLED': 'ملغي'
+            };
+
+            container.innerHTML = orders.map(order => `
+                <div class="order-row" onclick="window.location.href='order-detail.html?id=${order.id}'">
+                    <span class="order-number">#${order.order_number}</span>
+                    <span class="customer-name">${order.customer_name}</span>
+                    <span class="order-total">${order.total_amount} ج.م</span>
+                    <span class="order-status-badge status-${order.status.toLowerCase()}">${statusLabels[order.status]}</span>
+                </div>
+            `).join('');
+        }
+
+        // تسجيل الخروج
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '../login.html';
+        });
+
+        function showError(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast error';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

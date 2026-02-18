@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الطلبات - سوليد فرايد تشيكن</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <style>
+        .filters-section {
+            background: var(--secondary-black);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            color: var(--gold-primary);
+            font-weight: 600;
+        }
+
+        .filter-select {
+            padding: 0.5rem;
+            background: var(--primary-black);
+            border: 1px solid var(--gray-dark);
+            color: var(--white);
+            border-radius: 4px;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 0.5rem;
+            background: var(--primary-black);
+            border: 1px solid var(--gray-dark);
+            color: var(--white);
+            border-radius: 4px;
+        }
+
+        .orders-table {
+            background: var(--secondary-black);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .orders-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .orders-table th {
+            background: var(--primary-black);
+            color: var(--gold-primary);
+            padding: 1rem;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .orders-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-dark);
+        }
+
+        .orders-table tr:hover {
+            background: var(--primary-black);
+            cursor: pointer;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+
+        .page-btn {
+            padding: 0.5rem 1rem;
+            background: var(--secondary-black);
+            border: 1px solid var(--gold-primary);
+            color: var(--white);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            background: var(--gold-primary);
+            color: var(--primary-black);
+        }
+
+        .page-btn:hover {
+            background: var(--gold-primary);
+            color: var(--primary-black);
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- القائمة الجانبية -->
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                <img src="../assets/logo.png" alt="سوليد فرايد تشيكن">
+                <h3>سوليد فرايد تشيكن</h3>
+            </div>
+            
+            <ul class="admin-nav">
+                <li><a href="dashboard.html"><i>📊</i> الرئيسية</a></li>
+                <li><a href="orders.html" class="active"><i>📦</i> الطلبات</a></li>
+                <li><a href="menu.html"><i>🍗</i> إدارة القائمة</a></li>
+                <li><a href="customers.html"><i>👥</i> العملاء</a></li>
+                <li><a href="whatsapp-logs.html"><i>📱</i> سجل الواتساب</a></li>
+                <li><a href="settings.html"><i>⚙️</i> الإعدادات</a></li>
+            </ul>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>إدارة الطلبات</h1>
+                <div class="admin-user">
+                    <span id="adminName">المسؤول</span>
+                    <button class="admin-logout" id="logoutBtn">تسجيل الخروج</button>
+                </div>
+            </div>
+
+            <!-- قسم الفلاتر -->
+            <div class="filters-section">
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label>حالة الطلب</label>
+                        <select class="filter-select" id="statusFilter" onchange="applyFilters()">
+                            <option value="all">جميع الحالات</option>
+                            <option value="CREATED">تم إنشاء الطلب</option>
+                            <option value="CONFIRMED">تم التأكيد</option>
+                            <option value="ASSIGNED">مع عامل التوصيل</option>
+                            <option value="OUT_FOR_DELIVERY">في الطريق</option>
+                            <option value="DELIVERED">تم التسليم</option>
+                            <option value="CANCELLED">ملغي</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>تاريخ الطلب</label>
+                        <select class="filter-select" id="dateFilter" onchange="applyFilters()">
+                            <option value="all">جميع التواريخ</option>
+                            <option value="today">اليوم</option>
+                            <option value="week">هذا الأسبوع</option>
+                            <option value="month">هذا الشهر</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>طريقة الدفع</label>
+                        <select class="filter-select" id="paymentFilter" onchange="applyFilters()">
+                            <option value="all">الكل</option>
+                            <option value="cash">الدفع عند الاستلام</option>
+                            <option value="card">بطاقة ائتمان</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>بحث</label>
+                        <div class="search-box">
+                            <input type="text" id="searchInput" placeholder="رقم الطلب أو اسم العميل...">
+                            <button class="btn btn-gold" onclick="applyFilters()">بحث</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-actions">
+                    <button class="btn btn-red" onclick="resetFilters()">إعادة تعيين</button>
+                </div>
+            </div>
+
+            <!-- جدول الطلبات -->
+            <div class="orders-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>رقم الطلب</th>
+                            <th>العميل</th>
+                            <th>التاريخ</th>
+                            <th>المبلغ</th>
+                            <th>الحالة</th>
+                            <th>طريقة الدفع</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <!-- يتم تحميل الطلبات هنا -->
+                        <tr>
+                            <td colspan="7" class="no-data">جاري تحميل الطلبات...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- أرقام الصفحات -->
+            <div class="pagination" id="pagination">
+                <!-- يتم إنشاء أرقام الصفحات هنا -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let totalPages = 1;
+        const statusLabels = {
+            'CREATED': 'تم إنشاء الطلب',
+            'CONFIRMED': 'تم التأكيد',
+            'ASSIGNED': 'مع عامل التوصيل',
+            'OUT_FOR_DELIVERY': 'في الطريق',
+            'DELIVERED': 'تم التسليم',
+            'CANCELLED': 'ملغي'
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAdminAuth();
+            loadOrders();
+        });
+
+        function checkAdminAuth() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!user || user.role !== 'admin') {
+                window.location.href = '../login.html';
+                return;
+            }
+            document.getElementById('adminName').textContent = user.full_name || 'المسؤول';
+        }
+
+        async function loadOrders() {
+            try {
+                const status = document.getElementById('statusFilter').value;
+                const date = document.getElementById('dateFilter').value;
+                const payment = document.getElementById('paymentFilter').value;
+                const search = document.getElementById('searchInput').value;
+
+                const params = new URLSearchParams({
+                    page: currentPage,
+                    status: status !== 'all' ? status : '',
+                    date: date !== 'all' ? date : '',
+                    payment: payment !== 'all' ? payment : '',
+                    search: search
+                });
+
+                const response = await fetch(`/api/admin/orders?${params}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayOrders(data.orders);
+                    updatePagination(data.pagination);
+                }
+            } catch (error) {
+                showError('حدث خطأ في تحميل الطلبات');
+            }
+        }
+
+        function displayOrders(orders) {
+            const tbody = document.getElementById('ordersTableBody');
+            
+            if (!orders || orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data">لا توجد طلبات</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = orders.map(order => `
+                <tr onclick="viewOrderDetails(${order.id})">
+                    <td>#${order.order_number}</td>
+                    <td>${order.customer_name}</td>
+                    <td>${new Date(order.created_at).toLocaleDateString('ar-EG')}</td>
+                    <td>${order.total_amount} ج.م</td>
+                    <td><span class="status-badge status-${order.status.toLowerCase()}">${statusLabels[order.status]}</span></td>
+                    <td>${order.payment_method === 'cash' ? 'الدفع عند الاستلام' : 'بطاقة ائتمان'}</td>
+                    <td>
+                        <button class="btn-sm btn-gold" onclick="event.stopPropagation(); updateStatus(${order.id})">تحديث الحالة</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updatePagination(pagination) {
+            totalPages = pagination.totalPages;
+            const paginationEl = document.getElementById('pagination');
+            
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+            
+            paginationEl.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            loadOrders();
+        }
+
+        function applyFilters() {
+            currentPage = 1;
+            loadOrders();
+        }
+
+        function resetFilters() {
+            document.getElementById('statusFilter').value = 'all';
+            document.getElementById('dateFilter').value = 'all';
+            document.getElementById('paymentFilter').value = 'all';
+            document.getElementById('searchInput').value = '';
+            applyFilters();
+        }
+
+        function viewOrderDetails(orderId) {
+            window.location.href = `order-detail.html?id=${orderId}`;
+        }
+
+        function updateStatus(orderId) {
+            window.location.href = `order-detail.html?id=${orderId}`;
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '../login.html';
+        });
+
+        function showError(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast error';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة القائمة - سوليد فرايد تشيكن</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <style>
+        .menu-management {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 1.5rem;
+        }
+
+        .categories-panel {
+            background: var(--secondary-black);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .categories-panel h2 {
+            color: var(--gold-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .categories-list {
+            margin-bottom: 1.5rem;
+        }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: var(--primary-black);
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .category-item:hover {
+            background: var(--secondary-black);
+            border-right: 3px solid var(--gold-primary);
+        }
+
+        .category-item.active {
+            background: var(--gold-primary);
+            color: var(--primary-black);
+        }
+
+        .category-name {
+            font-weight: 600;
+        }
+
+        .category-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .category-actions button {
+            background: none;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .category-item.active .category-actions button {
+            color: var(--primary-black);
+        }
+
+        .items-panel {
+            background: var(--secondary-black);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .items-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .items-header h2 {
+            color: var(--gold-primary);
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .menu-item-card {
+            background: var(--primary-black);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .menu-item-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .menu-item-info {
+            padding: 1rem;
+        }
+
+        .menu-item-info h3 {
+            color: var(--gold-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-item-price {
+            color: var(--gold-primary);
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin: 0.5rem 0;
+        }
+
+        .menu-item-status {
+            display: flex;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+        }
+
+        .status-badge {
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .status-badge.available {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .status-badge.unavailable {
+            background: var(--error);
+            color: var(--white);
+        }
+
+        .status-badge.bestseller {
+            background: var(--gold-primary);
+            color: var(--primary-black);
+        }
+
+        .menu-item-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .modal {
+            display: none;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                <img src="../assets/logo.png" alt="سوليد فرايد تشيكن">
+                <h3>سوليد فرايد تشيكن</h3>
+            </div>
+            
+            <ul class="admin-nav">
+                <li><a href="dashboard.html"><i>📊</i> الرئيسية</a></li>
+                <li><a href="orders.html"><i>📦</i> الطلبات</a></li>
+                <li><a href="menu.html" class="active"><i>🍗</i> إدارة القائمة</a></li>
+                <li><a href="customers.html"><i>👥</i> العملاء</a></li>
+                <li><a href="whatsapp-logs.html"><i>📱</i> سجل الواتساب</a></li>
+                <li><a href="settings.html"><i>⚙️</i> الإعدادات</a></li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>إدارة القائمة</h1>
+                <div class="admin-user">
+                    <span id="adminName">المسؤول</span>
+                    <button class="admin-logout" id="logoutBtn">تسجيل الخروج</button>
+                </div>
+            </div>
+
+            <div class="menu-management">
+                <!-- لوحة الأقسام -->
+                <div class="categories-panel">
+                    <h2>أقسام القائمة</h2>
+                    
+                    <div class="categories-list" id="categoriesList">
+                        <!-- يتم تحميل الأقسام هنا -->
+                    </div>
+
+                    <button class="btn btn-gold btn-block" onclick="showAddCategoryModal()">
+                        + إضافة قسم جديد
+                    </button>
+                </div>
+
+                <!-- لوحة العناصر -->
+                <div class="items-panel">
+                    <div class="items-header">
+                        <h2 id="selectedCategoryName">عناصر القائمة</h2>
+                        <button class="btn btn-red" onclick="showAddItemModal()" id="addItemBtn">
+                            + إضافة صنف جديد
+                        </button>
+                    </div>
+
+                    <div class="items-grid" id="itemsGrid">
+                        <!-- يتم تحميل العناصر هنا -->
+                        <div class="no-data">اختر قسم لعرض عناصره</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- نافذة إضافة/تعديل قسم -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeCategoryModal()">&times;</span>
+            <h2 id="categoryModalTitle">إضافة قسم جديد</h2>
+            
+            <form id="categoryForm">
+                <input type="hidden" id="categoryId">
+                
+                <div class="form-group">
+                    <label for="categoryNameAr">اسم القسم (عربي)</label>
+                    <input type="text" id="categoryNameAr" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="categoryNameEn">اسم القسم (إنجليزي) - اختياري</label>
+                    <input type="text" id="categoryNameEn" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label for="categorySort">ترتيب الظهور</label>
+                    <input type="number" id="categorySort" class="form-control" value="0">
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="categoryActive" checked>
+                        <span class="checkmark"></span>
+                        مفعل
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-red btn-block">حفظ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة/تعديل صنف -->
+    <div class="modal" id="itemModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close-modal" onclick="closeItemModal()">&times;</span>
+            <h2 id="itemModalTitle">إضافة صنف جديد</h2>
+            
+            <form id="itemForm">
+                <input type="hidden" id="itemId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="itemNameAr">اسم الصنف (عربي)</label>
+                        <input type="text" id="itemNameAr" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="itemNameEn">اسم الصنف (إنجليزي)</label>
+                        <input type="text" id="itemNameEn" class="form-control">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="itemPrice">السعر</label>
+                        <input type="number" id="itemPrice" class="form-control" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="itemCategory">القسم</label>
+                        <select id="itemCategory" class="form-control" required>
+                            <option value="">اختر القسم</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="itemDescAr">الوصف (عربي)</label>
+                    <textarea id="itemDescAr" class="form-control" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="itemDescEn">الوصف (إنجليزي)</label>
+                    <textarea id="itemDescEn" class="form-control" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="itemImage">رابط الصورة</label>
+                    <input type="url" id="itemImage" class="form-control" placeholder="https://...">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="itemAvailable" checked>
+                            <span class="checkmark"></span>
+                            متوفر
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="itemBestSeller">
+                            <span class="checkmark"></span>
+                            الأكثر مبيعاً
+                        </label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-red btn-block">حفظ</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let selectedCategoryId = null;
+        let categories = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAdminAuth();
+            loadCategories();
+        });
+
+        function checkAdminAuth() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!user || user.role !== 'admin') {
+                window.location.href = '../login.html';
+                return;
+            }
+            document.getElementById('adminName').textContent = user.full_name || 'المسؤول';
+        }
+
+        // تحميل الأقسام
+        async function loadCategories() {
+            try {
+                const response = await fetch('/api/admin/menu/categories', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                categories = await response.json();
+                displayCategories();
+                
+                // تحديث قائمة الأقسام في نموذج الصنف
+                const categorySelect = document.getElementById('itemCategory');
+                categorySelect.innerHTML = '<option value="">اختر القسم</option>' + 
+                    categories.map(cat => `<option value="${cat.id}">${cat.name_ar}</option>`).join('');
+                
+            } catch (error) {
+                showError('حدث خطأ في تحميل الأقسام');
+            }
+        }
+
+        function displayCategories() {
+            const container = document.getElementById('categoriesList');
+            
+            if (!categories || categories.length === 0) {
+                container.innerHTML = '<p class="no-data">لا توجد أقسام</p>';
+                return;
+            }
+
+            container.innerHTML = categories.map(cat => `
+                <div class="category-item ${selectedCategoryId === cat.id ? 'active' : ''}" 
+                     onclick="selectCategory(${cat.id})">
+                    <span class="category-name">${cat.name_ar}</span>
+                    <div class="category-actions">
+                        <button onclick="event.stopPropagation(); editCategory(${cat.id})">✏️</button>
+                        <button onclick="event.stopPropagation(); deleteCategory(${cat.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectCategory(categoryId) {
+            selectedCategoryId = categoryId;
+            displayCategories();
+            
+            const category = categories.find(c => c.id === categoryId);
+            document.getElementById('selectedCategoryName').textContent = category ? category.name_ar : 'عناصر القائمة';
+            
+            loadItems(categoryId);
+        }
+
+        // تحميل عناصر القائمة
+        async function loadItems(categoryId) {
+            if (!categoryId) return;
+
+            try {
+                const response = await fetch(`/api/admin/menu/items?category=${categoryId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                const items = await response.json();
+                displayItems(items);
+            } catch (error) {
+                showError('حدث خطأ في تحميل العناصر');
+            }
+        }
+
+        function displayItems(items) {
+            const container = document.getElementById('itemsGrid');
+            
+            if (!items || items.length === 0) {
+                container.innerHTML = '<p class="no-data">لا توجد عناصر في هذا القسم</p>';
+                return;
+            }
+
+            container.innerHTML = items.map(item => `
+                <div class="menu-item-card">
+                    <img src="${item.image_url || '../assets/default-dish.jpg'}" alt="${item.name_ar}" class="menu-item-image">
+                    <div class="menu-item-info">
+                        <h3>${item.name_ar}</h3>
+                        <p>${item.description_ar || ''}</p>
+                        <div class="menu-item-price">${item.price} ج.م</div>
+                        
+                        <div class="menu-item-status">
+                            ${item.is_available ? 
+                                '<span class="status-badge available">متوفر</span>' : 
+                                '<span class="status-badge unavailable">غير متوفر</span>'}
+                            ${item.is_best_seller ? 
+                                '<span class="status-badge bestseller">الأكثر مبيعاً</span>' : ''}
+                        </div>
+                        
+                        <div class="menu-item-actions">
+                            <button class="btn-sm btn-gold" onclick="editItem(${item.id})">تعديل</button>
+                            <button class="btn-sm btn-red" onclick="toggleItemStatus(${item.id}, ${item.is_available})">
+                                ${item.is_available ? 'تعطيل' : 'تفعيل'}
+                            </button>
+                            <button class="btn-sm" onclick="deleteItem(${item.id})">حذف</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // دوال إدارة الأقسام
+        function showAddCategoryModal() {
+            document.getElementById('categoryModalTitle').textContent = 'إضافة قسم جديد';
+            document.getElementById('categoryId').value = '';
+            document.getElementById('categoryNameAr').value = '';
+            document.getElementById('categoryNameEn').value = '';
+            document.getElementById('categorySort').value = '0';
+            document.getElementById('categoryActive').checked = true;
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').classList.remove('active');
+        }
+
+        async function editCategory(categoryId) {
+            const category = categories.find(c => c.id === categoryId);
+            if (!category) return;
+
+            document.getElementById('categoryModalTitle').textContent = 'تعديل القسم';
+            document.getElementById('categoryId').value = category.id;
+            document.getElementById('categoryNameAr').value = category.name_ar;
+            document.getElementById('categoryNameEn').value = category.name_en || '';
+            document.getElementById('categorySort').value = category.sort_order || 0;
+            document.getElementById('categoryActive').checked = category.is_active === 1;
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        async function deleteCategory(categoryId) {
+            if (!confirm('هل أنت متأكد من حذف هذا القسم؟')) return;
+
+            try {
+                const response = await fetch(`/api/admin/menu/categories/${categoryId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if (response.ok) {
+                    showSuccess('تم حذف القسم بنجاح');
+                    loadCategories();
+                    if (selectedCategoryId === categoryId) {
+                        selectedCategoryId = null;
+                        document.getElementById('itemsGrid').innerHTML = '<div class="no-data">اختر قسم لعرض عناصره</div>';
+                    }
+                }
+            } catch (error) {
+                showError('حدث خطأ في حذف القسم');
+            }
+        }
+
+        // نموذج القسم
+        document.getElementById('categoryForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const categoryData = {
+                nameAr: document.getElementById('categoryNameAr').value,
+                nameEn: document.getElementById('categoryNameEn').value,
+                sortOrder: parseInt(document.getElementById('categorySort').value),
+                isActive: document.getElementById('categoryActive').checked
+            };
+
+            const categoryId = document.getElementById('categoryId').value;
+
+            try {
+                const url = categoryId ? 
+                    `/api/admin/menu/categories/${categoryId}` : 
+                    '/api/admin/menu/categories';
+                
+                const method = categoryId ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(categoryData)
+                });
+
+                if (response.ok) {
+                    showSuccess(categoryId ? 'تم تحديث القسم' : 'تم إضافة القسم');
+                    closeCategoryModal();
+                    loadCategories();
+                }
+            } catch (error) {
+                showError('حدث خطأ في حفظ القسم');
+            }
+        });
+
+        // دوال إدارة العناصر
+        function showAddItemModal() {
+            if (!selectedCategoryId) {
+                showError('الرجاء اختيار قسم أولاً');
+                return;
+            }
+
+            document.getElementById('itemModalTitle').textContent = 'إضافة صنف جديد';
+            document.getElementById('itemId').value = '';
+            document.getElementById('itemNameAr').value = '';
+            document.getElementById('itemNameEn').value = '';
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('itemCategory').value = selectedCategoryId;
+            document.getElementById('itemDescAr').value = '';
+            document.getElementById('itemDescEn').value = '';
+            document.getElementById('itemImage').value = '';
+            document.getElementById('itemAvailable').checked = true;
+            document.getElementById('itemBestSeller').checked = false;
+            document.getElementById('itemModal').classList.add('active');
+        }
+
+        function closeItemModal() {
+            document.getElementById('itemModal').classList.remove('active');
+        }
+
+        async function editItem(itemId) {
+            try {
+                const response = await fetch(`/api/admin/menu/items/${itemId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                const item = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('itemModalTitle').textContent = 'تعديل الصنف';
+                    document.getElementById('itemId').value = item.id;
+                    document.getElementById('itemNameAr').value = item.name_ar;
+                    document.getElementById('itemNameEn').value = item.name_en || '';
+                    document.getElementById('itemPrice').value = item.price;
+                    document.getElementById('itemCategory').value = item.category_id;
+                    document.getElementById('itemDescAr').value = item.description_ar || '';
+                    document.getElementById('itemDescEn').value = item.description_en || '';
+                    document.getElementById('itemImage').value = item.image_url || '';
+                    document.getElementById('itemAvailable').checked = item.is_available === 1;
+                    document.getElementById('itemBestSeller').checked = item.is_best_seller === 1;
+                    document.getElementById('itemModal').classList.add('active');
+                }
+            } catch (error) {
+                showError('حدث خطأ في تحميل بيانات الصنف');
+            }
+        }
+
+        async function toggleItemStatus(itemId, currentStatus) {
+            try {
+                const response = await fetch(`/api/admin/menu/items/${itemId}/toggle`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if (response.ok) {
+                    showSuccess(`تم ${currentStatus ? 'تعطيل' : 'تفعيل'} الصنف`);
+                    if (selectedCategoryId) {
+                        loadItems(selectedCategoryId);
+                    }
+                }
+            } catch (error) {
+                showError('حدث خطأ في تحديث حالة الصنف');
+            }
+        }
+
+        async function deleteItem(itemId) {
+            if (!confirm('هل أنت متأكد من حذف هذا الصنف؟')) return;
+
+            try {
+                const response = await fetch(`/api/admin/menu/items/${itemId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if (response.ok) {
+                    showSuccess('تم حذف الصنف بنجاح');
+                    if (selectedCategoryId) {
+                        loadItems(selectedCategoryId);
+                    }
+                }
+            } catch (error) {
+                showError('حدث خطأ في حذف الصنف');
+            }
+        }
+
+        // نموذج الصنف
+        document.getElementById('itemForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const itemData = {
+                categoryId: parseInt(document.getElementById('itemCategory').value),
+                nameAr: document.getElementById('itemNameAr').value,
+                nameEn: document.getElementById('itemNameEn').value,
+                price: parseFloat(document.getElementById('itemPrice').value),
+                descriptionAr: document.getElementById('itemDescAr').value,
+                descriptionEn: document.getElementById('itemDescEn').value,
+                imageUrl: document.getElementById('itemImage').value,
+                isAvailable: document.getElementById('itemAvailable').checked,
+                isBestSeller: document.getElementById('itemBestSeller').checked
+            };
+
+            const itemId = document.getElementById('itemId').value;
+
+            try {
+                const url = itemId ? 
+                    `/api/admin/menu/items/${itemId}` : 
+                    '/api/admin/menu/items';
+                
+                const method = itemId ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(itemData)
+                });
+
+                if (response.ok) {
+                    showSuccess(itemId ? 'تم تحديث الصنف' : 'تم إضافة الصنف');
+                    closeItemModal();
+                    if (selectedCategoryId) {
+                        loadItems(selectedCategoryId);
+                    }
+                }
+            } catch (error) {
+                showError('حدث خطأ في حفظ الصنف');
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '../login.html';
+        });
+
+        function showSuccess(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast success';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showError(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast error';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

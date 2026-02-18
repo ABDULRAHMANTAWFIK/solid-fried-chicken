@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إتمام الطلب - سوليد فرايد تشيكن</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo">
+                    <img src="assets/logo.png" alt="سوليد فرايد تشيكن">
+                    <span class="logo-text">سوليد فرايد تشيكن</span>
+                </div>
+                <div class="nav-links">
+                    <a href="index.html">القائمة</a>
+                    <a href="#" id="cartLink">السلة <span class="cart-count" id="cartCount">0</span></a>
+                    <a href="profile.html">حسابي</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="checkout-header">
+                <h1>إتمام الطلب</h1>
+                <div class="checkout-steps">
+                    <div class="step active">1. مراجعة الطلب</div>
+                    <div class="step">2. معلومات التوصيل</div>
+                    <div class="step">3. تأكيد الطلب</div>
+                </div>
+            </div>
+
+            <div class="checkout-content">
+                <!-- مراجعة الطلب -->
+                <div class="checkout-section" id="reviewSection">
+                    <h2>مراجعة الطلب</h2>
+                    <div class="order-summary" id="orderSummary">
+                        <!-- يتم تحميل عناصر السلة هنا -->
+                    </div>
+                    
+                    <div class="summary-total">
+                        <span>المجموع الكلي:</span>
+                        <span class="total-amount" id="totalAmount">0 ج.م</span>
+                    </div>
+                    
+                    <button class="btn btn-red" onclick="nextStep(2)">متابعة</button>
+                </div>
+
+                <!-- معلومات التوصيل -->
+                <div class="checkout-section" id="deliverySection" style="display: none;">
+                    <h2>معلومات التوصيل</h2>
+                    
+                    <form id="deliveryForm">
+                        <!-- اختيار العنوان -->
+                        <div class="form-group">
+                            <label>اختر عنوان التوصيل</label>
+                            <div class="addresses-radio" id="addressesRadio">
+                                <!-- يتم تحميل العناوين هنا -->
+                            </div>
+                            <button type="button" class="btn-link" onclick="showAddAddress()">+ إضافة عنوان جديد</button>
+                        </div>
+
+                        <!-- ملاحظات إضافية -->
+                        <div class="form-group">
+                            <label for="orderNotes">ملاحظات للطلب (اختياري)</label>
+                            <textarea id="orderNotes" class="form-control" rows="3" placeholder="أي ملاحظات إضافية..."></textarea>
+                        </div>
+
+                        <!-- طريقة الدفع -->
+                        <div class="form-group">
+                            <label>طريقة الدفع</label>
+                            <div class="payment-options">
+                                <label class="payment-option">
+                                    <input type="radio" name="paymentMethod" value="cash" checked>
+                                    <span>الدفع عند الاستلام</span>
+                                </label>
+                                <label class="payment-option">
+                                    <input type="radio" name="paymentMethod" value="card">
+                                    <span>بطاقة ائتمان</span>
+                                </label>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="checkout-actions">
+                        <button class="btn btn-gold" onclick="prevStep(1)">رجوع</button>
+                        <button class="btn btn-red" onclick="nextStep(3)">متابعة</button>
+                    </div>
+                </div>
+
+                <!-- تأكيد الطلب -->
+                <div class="checkout-section" id="confirmSection" style="display: none;">
+                    <h2>تأكيد الطلب</h2>
+                    
+                    <div class="confirm-details">
+                        <div class="detail-item">
+                            <h3>عنوان التوصيل</h3>
+                            <p id="confirmAddress"></p>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <h3>طريقة الدفع</h3>
+                            <p id="confirmPayment"></p>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <h3>ملاحظات</h3>
+                            <p id="confirmNotes"></p>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <h3>إجمالي المبلغ</h3>
+                            <p class="total-amount" id="confirmTotal"></p>
+                        </div>
+                    </div>
+
+                    <div class="checkout-actions">
+                        <button class="btn btn-gold" onclick="prevStep(2)">رجوع</button>
+                        <button class="btn btn-red" onclick="placeOrder()" id="placeOrderBtn">
+                            <span class="btn-text">تأكيد الطلب</span>
+                            <span class="spinner" style="display: none;"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- رسالة نجاح الطلب -->
+            <div class="order-success" id="orderSuccess" style="display: none;">
+                <div class="success-icon">✓</div>
+                <h2>تم استلام طلبك بنجاح!</h2>
+                <p>رقم الطلب: <strong id="orderNumber"></strong></p>
+                <p>سيصلك إشعار عبر الواتساب عند تحديث حالة الطلب</p>
+                <a href="tracking.html?order=" id="trackingLink" class="btn btn-gold">تتبع طلبك</a>
+                <a href="index.html" class="btn-link">العودة للقائمة</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- نافذة إضافة عنوان سريع -->
+    <div class="modal" id="quickAddressModal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeAddressModal()">&times;</span>
+            <h2>إضافة عنوان جديد</h2>
+            
+            <form id="quickAddressForm">
+                <div class="form-group">
+                    <label for="quickAddressLine">العنوان بالتفصيل</label>
+                    <textarea id="quickAddressLine" class="form-control" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="quickCity">المدينة</label>
+                    <input type="text" id="quickCity" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="quickAddressNotes">ملاحظات</label>
+                    <input type="text" id="quickAddressNotes" class="form-control">
+                </div>
+                
+                <button type="submit" class="btn btn-red">حفظ العنوان</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/cart.js"></script>
+    <script>
+        let currentStep = 1;
+        let selectedAddressId = null;
+        let cartItems = [];
+        let totalAmount = 0;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // التحقق من تسجيل الدخول
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html?redirect=checkout';
+                return;
+            }
+            
+            loadCartItems();
+            loadUserAddresses();
+        });
+
+        function loadCartItems() {
+            cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+            totalAmount = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            const summary = document.getElementById('orderSummary');
+            summary.innerHTML = cartItems.map(item => `
+                <div class="order-item">
+                    <span class="item-name">${item.name} x${item.quantity}</span>
+                    <span class="item-price">${item.price * item.quantity} ج.م</span>
+                </div>
+            `).join('');
+            
+            document.getElementById('totalAmount').textContent = totalAmount + ' ج.م';
+            document.getElementById('confirmTotal').textContent = totalAmount + ' ج.م';
+        }
+
+        async function loadUserAddresses() {
+            try {
+                const response = await fetch('/api/user/addresses', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                const addresses = await response.json();
+                
+                const container = document.getElementById('addressesRadio');
+                if (addresses.length === 0) {
+                    container.innerHTML = '<p class="no-data">لا توجد عناوين مسجلة. أضف عنواناً جديداً</p>';
+                } else {
+                    container.innerHTML = addresses.map(addr => `
+                        <label class="address-radio">
+                            <input type="radio" name="addressId" value="${addr.id}" ${addr.is_default ? 'checked' : ''} onchange="selectAddress(${addr.id})">
+                            <div class="address-details">
+                                <p class="address-line">${addr.address_line}</p>
+                                <p class="address-city">${addr.city}</p>
+                                ${addr.notes ? `<p class="address-notes">${addr.notes}</p>` : ''}
+                                ${addr.is_default ? '<span class="default-badge">افتراضي</span>' : ''}
+                            </div>
+                        </label>
+                    `).join('');
+                    
+                    // اختيار العنوان الافتراضي تلقائياً
+                    const defaultAddress = addresses.find(addr => addr.is_default);
+                    if (defaultAddress) {
+                        selectedAddressId = defaultAddress.id;
+                    }
+                }
+            } catch (error) {
+                showError('حدث خطأ في تحميل العناوين');
+            }
+        }
+
+        function nextStep(step) {
+            if (step === 2) {
+                if (cartItems.length === 0) {
+                    showError('السلة فارغة');
+                    return;
+                }
+            } else if (step === 3) {
+                if (!selectedAddressId) {
+                    showError('الرجاء اختيار عنوان التوصيل');
+                    return;
+                }
+                
+                // تحديث معلومات التأكيد
+                const selectedAddress = document.querySelector('input[name="addressId"]:checked');
+                const addressText = selectedAddress.closest('.address-radio').querySelector('.address-line').textContent;
+                document.getElementById('confirmAddress').textContent = addressText;
+                
+                const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked');
+                const paymentText = paymentMethod.value === 'cash' ? 'الدفع عند الاستلام' : 'بطاقة ائتمان';
+                document.getElementById('confirmPayment').textContent = paymentText;
+                
+                const notes = document.getElementById('orderNotes').value;
+                document.getElementById('confirmNotes').textContent = notes || 'لا توجد ملاحظات';
+            }
+            
+            // إخفاء جميع الأقسام
+            document.querySelectorAll('.checkout-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // إظهار القسم المطلوب
+            if (step === 1) document.getElementById('reviewSection').style.display = 'block';
+            if (step === 2) document.getElementById('deliverySection').style.display = 'block';
+            if (step === 3) document.getElementById('confirmSection').style.display = 'block';
+            
+            // تحديث الخطوات
+            document.querySelectorAll('.step').forEach((stepEl, index) => {
+                if (index + 1 <= step) {
+                    stepEl.classList.add('active');
+                } else {
+                    stepEl.classList.remove('active');
+                }
+            });
+            
+            currentStep = step;
+        }
+
+        function prevStep(step) {
+            nextStep(step);
+        }
+
+        function selectAddress(addressId) {
+            selectedAddressId = addressId;
+        }
+
+        function showAddAddress() {
+            document.getElementById('quickAddressModal').style.display = 'flex';
+        }
+
+        document.getElementById('quickAddressForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            try {
+                const response = await fetch('/api/user/addresses', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        addressLine: document.getElementById('quickAddressLine').value,
+                        city: document.getElementById('quickCity').value,
+                        notes: document.getElementById('quickAddressNotes').value,
+                        isDefault: false
+                    })
+                });
+                
+                if (response.ok) {
+                    closeAddressModal();
+                    loadUserAddresses();
+                    showSuccess('تم إضافة العنوان بنجاح');
+                }
+            } catch (error) {
+                showError('حدث خطأ في إضافة العنوان');
+            }
+        });
+
+        async function placeOrder() {
+            const placeOrderBtn = document.getElementById('placeOrderBtn');
+            const btnText = placeOrderBtn.querySelector('.btn-text');
+            const spinner = placeOrderBtn.querySelector('.spinner');
+            
+            btnText.style.display = 'none';
+            spinner.style.display = 'inline-block';
+            placeOrderBtn.disabled = true;
+
+            try {
+                const orderData = {
+                    items: cartItems.map(item => ({
+                        id: item.id,
+                        quantity: item.quantity
+                    })),
+                    addressId: selectedAddressId,
+                    notes: document.getElementById('orderNotes').value,
+                    paymentMethod: document.querySelector('input[name="paymentMethod"]:checked').value
+                };
+
+                const response = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(orderData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // تفريغ السلة
+                    localStorage.removeItem('cart');
+                    
+                    // إظهار رسالة النجاح
+                    document.querySelector('.checkout-content').style.display = 'none';
+                    document.getElementById('orderSuccess').style.display = 'block';
+                    document.getElementById('orderNumber').textContent = data.orderNumber;
+                    document.getElementById('trackingLink').href = `tracking.html?order=${data.orderNumber}`;
+                    
+                    // تحديث عداد السلة
+                    updateCartCount();
+                } else {
+                    showError(data.error || 'حدث خطأ في إنشاء الطلب');
+                }
+            } catch (error) {
+                showError('حدث خطأ في الاتصال بالخادم');
+            } finally {
+                btnText.style.display = 'inline';
+                spinner.style.display = 'none';
+                placeOrderBtn.disabled = false;
+            }
+        }
+
+        function closeAddressModal() {
+            document.getElementById('quickAddressModal').style.display = 'none';
+            document.getElementById('quickAddressForm').reset();
+        }
+
+        function showSuccess(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast success';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showError(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast error';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

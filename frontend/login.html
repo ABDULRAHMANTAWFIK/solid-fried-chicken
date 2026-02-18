@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - سوليد فرايد تشيكن</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container fade-in">
+        <div class="auth-card">
+            <div class="auth-header">
+                <img src="assets/logo.png" alt="سوليد فرايد تشيكن" class="auth-logo">
+                <h1>تسجيل الدخول</h1>
+                <p>مرحباً بعودتك! سجل دخولك للمتابعة</p>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+                <!-- خيارات تسجيل الدخول -->
+                <div class="login-options">
+                    <button type="button" class="login-option-btn active" id="emailOption">البريد الإلكتروني</button>
+                    <button type="button" class="login-option-btn" id="phoneOption">رقم الهاتف</button>
+                </div>
+
+                <!-- حقل البريد الإلكتروني -->
+                <div class="form-group" id="emailField">
+                    <label for="email">البريد الإلكتروني</label>
+                    <input type="email" id="email" class="form-control" placeholder="أدخل بريدك الإلكتروني">
+                </div>
+
+                <!-- حقل رقم الهاتف (يظهر عند اختيار الهاتف) -->
+                <div class="form-group" id="phoneField" style="display: none;">
+                    <label for="phone">رقم الهاتف</label>
+                    <input type="tel" id="phone" class="form-control" placeholder="أدخل رقم هاتفك">
+                </div>
+
+                <!-- حقل كلمة المرور -->
+                <div class="form-group">
+                    <label for="password">كلمة المرور</label>
+                    <input type="password" id="password" class="form-control" placeholder="أدخل كلمة المرور">
+                </div>
+
+                <!-- خيارات إضافية -->
+                <div class="form-options">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="rememberMe">
+                        <span class="checkmark"></span>
+                        تذكرني
+                    </label>
+                    <a href="#" class="forgot-password">نسيت كلمة المرور؟</a>
+                </div>
+
+                <!-- رسالة الخطأ -->
+                <div class="error-message" id="errorMessage" style="display: none;"></div>
+
+                <!-- زر تسجيل الدخول -->
+                <button type="submit" class="btn btn-red btn-block" id="loginBtn">
+                    <span class="btn-text">تسجيل الدخول</span>
+                    <span class="spinner" style="display: none;"></span>
+                </button>
+
+                <!-- رابط إنشاء حساب جديد -->
+                <div class="auth-footer">
+                    ليس لديك حساب؟ <a href="register.html">إنشاء حساب جديد</a>
+                </div>
+            </form>
+
+            <!-- تسجيل الدخول كمسؤول (للتطوير) -->
+            <div class="dev-login" style="margin-top: 20px; text-align: center;">
+                <small>للدخول كمسؤول:</small>
+                <button class="btn btn-gold btn-sm" onclick="devLogin()">دخول سريع</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // التبديل بين حقلي البريد والهاتف
+        document.getElementById('emailOption').addEventListener('click', function() {
+            this.classList.add('active');
+            document.getElementById('phoneOption').classList.remove('active');
+            document.getElementById('emailField').style.display = 'block';
+            document.getElementById('phoneField').style.display = 'none';
+        });
+
+        document.getElementById('phoneOption').addEventListener('click', function() {
+            this.classList.add('active');
+            document.getElementById('emailOption').classList.remove('active');
+            document.getElementById('emailField').style.display = 'none';
+            document.getElementById('phoneField').style.display = 'block';
+        });
+
+        // معالجة تسجيل الدخول
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const loginBtn = document.getElementById('loginBtn');
+            const btnText = loginBtn.querySelector('.btn-text');
+            const spinner = loginBtn.querySelector('.spinner');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // إظهار مؤشر التحميل
+            btnText.style.display = 'none';
+            spinner.style.display = 'inline-block';
+            loginBtn.disabled = true;
+            errorMessage.style.display = 'none';
+
+            // تحديد طريقة تسجيل الدخول
+            const useEmail = document.getElementById('emailOption').classList.contains('active');
+            const loginData = {
+                password: document.getElementById('password').value
+            };
+
+            if (useEmail) {
+                loginData.email = document.getElementById('email').value;
+            } else {
+                loginData.phone = document.getElementById('phone').value;
+            }
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(loginData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // حفظ التوكن ومعلومات المستخدم
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    // عرض رسالة نجاح
+                    showSuccessMessage('تم تسجيل الدخول بنجاح');
+                    
+                    // التوجيه للصفحة المناسبة
+                    setTimeout(() => {
+                        if (data.user.role === 'admin') {
+                            window.location.href = 'admin/dashboard.html';
+                        } else {
+                            window.location.href = 'index.html';
+                        }
+                    }, 1000);
+                } else {
+                    // عرض رسالة الخطأ
+                    errorMessage.textContent = data.error || 'خطأ في تسجيل الدخول';
+                    errorMessage.style.display = 'block';
+                }
+            } catch (error) {
+                errorMessage.textContent = 'حدث خطأ في الاتصال بالخادم';
+                errorMessage.style.display = 'block';
+            } finally {
+                // إخفاء مؤشر التحميل
+                btnText.style.display = 'inline';
+                spinner.style.display = 'none';
+                loginBtn.disabled = false;
+            }
+        });
+
+        // دالة تسجيل سريع للمسؤول
+        function devLogin() {
+            document.getElementById('email').value = 'admin@solidchicken.com';
+            document.getElementById('password').value = 'admin123';
+            document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+        }
+
+        function showSuccessMessage(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast success';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الملف الشخصي - سوليد فرايد تشيكن</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+    <!-- شريط التنقل (نفس index.html) -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo">
+                    <img src="assets/logo.png" alt="سوليد فرايد تشيكن">
+                    <span class="logo-text">سوليد فرايد تشيكن</span>
+                </div>
+                <div class="nav-links">
+                    <a href="index.html">القائمة</a>
+                    <a href="#" id="cartLink">السلة <span class="cart-count" id="cartCount">0</span></a>
+                    <a href="profile.html" class="active">حسابي</a>
+                    <a href="#" id="logoutLink">تسجيل الخروج</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- تبويبات الملف الشخصي -->
+            <div class="profile-tabs">
+                <button class="tab-btn active" onclick="showTab('info')">المعلومات الشخصية</button>
+                <button class="tab-btn" onclick="showTab('addresses')">العناوين</button>
+                <button class="tab-btn" onclick="showTab('orders')">طلباتي</button>
+            </div>
+
+            <!-- محتوى التبويبات -->
+            <div id="infoTab" class="tab-content active fade-in">
+                <div class="profile-card">
+                    <h2>المعلومات الشخصية</h2>
+                    
+                    <div class="profile-info" id="userInfo">
+                        <!-- يتم تحميل المعلومات هنا -->
+                    </div>
+
+                    <button class="btn btn-gold" onclick="editProfile()">تعديل البيانات</button>
+                </div>
+            </div>
+
+            <div id="addressesTab" class="tab-content fade-in">
+                <div class="profile-card">
+                    <div class="section-header">
+                        <h2>عناويني</h2>
+                        <button class="btn btn-gold" onclick="addAddress()">إضافة عنوان جديد</button>
+                    </div>
+                    
+                    <div class="addresses-list" id="addressesList">
+                        <!-- يتم تحميل العناوين هنا -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="ordersTab" class="tab-content fade-in">
+                <div class="profile-card">
+                    <h2>طلباتي السابقة</h2>
+                    
+                    <div class="orders-list" id="ordersList">
+                        <!-- يتم تحميل الطلبات هنا -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- نافذة تعديل الملف الشخصي -->
+    <div class="modal" id="editProfileModal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2>تعديل البيانات الشخصية</h2>
+            
+            <form id="editProfileForm">
+                <div class="form-group">
+                    <label for="editName">الاسم الكامل</label>
+                    <input type="text" id="editName" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editEmail">البريد الإلكتروني</label>
+                    <input type="email" id="editEmail" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editPhone">رقم الهاتف</label>
+                    <input type="tel" id="editPhone" class="form-control" required>
+                </div>
+                
+                <button type="submit" class="btn btn-red">حفظ التغييرات</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة عنوان -->
+    <div class="modal" id="addAddressModal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2>إضافة عنوان جديد</h2>
+            
+            <form id="addAddressForm">
+                <div class="form-group">
+                    <label for="addressLine">العنوان بالتفصيل</label>
+                    <textarea id="addressLine" class="form-control" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="city">المدينة</label>
+                    <input type="text" id="city" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="addressNotes">ملاحظات (اختياري)</label>
+                    <input type="text" id="addressNotes" class="form-control" placeholder="مثال: بجوار المسجد، عمارة 5">
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="isDefault">
+                        <span class="checkmark"></span>
+                        تعيين كعنوان افتراضي
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-red">حفظ العنوان</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        // التحقق من تسجيل الدخول عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            loadUserProfile();
+            loadUserAddresses();
+            loadUserOrders();
+        });
+
+        // تحميل الملف الشخصي
+        async function loadUserProfile() {
+            try {
+                const response = await fetch('/api/user/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                const user = await response.json();
+                currentUser = user;
+                
+                document.getElementById('userInfo').innerHTML = `
+                    <div class="info-row">
+                        <span class="info-label">الاسم:</span>
+                        <span class="info-value">${user.full_name}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">البريد الإلكتروني:</span>
+                        <span class="info-value">${user.email}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">رقم الهاتف:</span>
+                        <span class="info-value">${user.phone}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">عضو منذ:</span>
+                        <span class="info-value">${new Date(user.created_at).toLocaleDateString('ar-EG')}</span>
+                    </div>
+                `;
+            } catch (error) {
+                showError('حدث خطأ في تحميل البيانات');
+            }
+        }
+
+        // تحميل العناوين
+        async function loadUserAddresses() {
+            try {
+                const response = await fetch('/api/user/addresses', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                const addresses = await response.json();
+                
+                const container = document.getElementById('addressesList');
+                if (addresses.length === 0) {
+                    container.innerHTML = '<p class="no-data">لا توجد عناوين مسجلة</p>';
+                } else {
+                    container.innerHTML = addresses.map(addr => `
+                        <div class="address-item ${addr.is_default ? 'default' : ''}">
+                            <div class="address-details">
+                                <p class="address-line">${addr.address_line}</p>
+                                <p class="address-city">${addr.city}</p>
+                                ${addr.notes ? `<p class="address-notes">${addr.notes}</p>` : ''}
+                                ${addr.is_default ? '<span class="default-badge">افتراضي</span>' : ''}
+                            </div>
+                            <div class="address-actions">
+                                <button class="btn-sm" onclick="setDefaultAddress(${addr.id})">تعيين كافتراضي</button>
+                                <button class="btn-sm btn-red" onclick="deleteAddress(${addr.id})">حذف</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                showError('حدث خطأ في تحميل العناوين');
+            }
+        }
+
+        // تحميل الطلبات السابقة
+        async function loadUserOrders() {
+            try {
+                const response = await fetch('/api/user/orders', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                const orders = await response.json();
+                
+                const container = document.getElementById('ordersList');
+                if (orders.length === 0) {
+                    container.innerHTML = '<p class="no-data">لا توجد طلبات سابقة</p>';
+                } else {
+                    container.innerHTML = orders.map(order => `
+                        <div class="order-item">
+                            <div class="order-header">
+                                <span class="order-number">طلب #${order.order_number}</span>
+                                <span class="order-status status-${order.status.toLowerCase()}">${getStatusArabic(order.status)}</span>
+                            </div>
+                            <div class="order-details">
+                                <span class="order-date">${new Date(order.created_at).toLocaleDateString('ar-EG')}</span>
+                                <span class="order-total">${order.total_amount} ج.م</span>
+                            </div>
+                            <div class="order-actions">
+                                <a href="tracking.html?order=${order.order_number}" class="btn btn-gold btn-sm">تتبع الطلب</a>
+                                <button class="btn-sm" onclick="reorder(${order.id})">إعادة الطلب</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                showError('حدث خطأ في تحميل الطلبات');
+            }
+        }
+
+        // دوال التبويبات
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+
+        // دوال تعديل الملف الشخصي
+        function editProfile() {
+            document.getElementById('editName').value = currentUser.full_name;
+            document.getElementById('editEmail').value = currentUser.email;
+            document.getElementById('editPhone').value = currentUser.phone;
+            document.getElementById('editProfileModal').style.display = 'flex';
+        }
+
+        document.getElementById('editProfileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            try {
+                const response = await fetch('/api/user/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        fullName: document.getElementById('editName').value,
+                        email: document.getElementById('editEmail').value,
+                        phone: document.getElementById('editPhone').value
+                    })
+                });
+                
+                if (response.ok) {
+                    closeModal();
+                    loadUserProfile();
+                    showSuccess('تم تحديث البيانات بنجاح');
+                }
+            } catch (error) {
+                showError('حدث خطأ في تحديث البيانات');
+            }
+        });
+
+        // دوال العناوين
+        function addAddress() {
+            document.getElementById('addAddressModal').style.display = 'flex';
+        }
+
+        document.getElementById('addAddressForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            try {
+                const response = await fetch('/api/user/addresses', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        addressLine: document.getElementById('addressLine').value,
+                        city: document.getElementById('city').value,
+                        notes: document.getElementById('addressNotes').value,
+                        isDefault: document.getElementById('isDefault').checked
+                    })
+                });
+                
+                if (response.ok) {
+                    closeModal();
+                    loadUserAddresses();
+                    showSuccess('تم إضافة العنوان بنجاح');
+                }
+            } catch (error) {
+                showError('حدث خطأ في إضافة العنوان');
+            }
+        });
+
+        async function setDefaultAddress(addressId) {
+            try {
+                const response = await fetch(`/api/user/addresses/${addressId}/default`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (response.ok) {
+                    loadUserAddresses();
+                    showSuccess('تم تحديث العنوان الافتراضي');
+                }
+            } catch (error) {
+                showError('حدث خطأ في تحديث العنوان');
+            }
+        }
+
+        async function deleteAddress(addressId) {
+            if (!confirm('هل أنت متأكد من حذف هذا العنوان؟')) return;
+            
+            try {
+                const response = await fetch(`/api/user/addresses/${addressId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (response.ok) {
+                    loadUserAddresses();
+                    showSuccess('تم حذف العنوان بنجاح');
+                }
+            } catch (error) {
+                showError('حدث خطأ في حذف العنوان');
+            }
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        function getStatusArabic(status) {
+            const statusMap = {
+                'CREATED': 'تم إنشاء الطلب',
+                'CONFIRMED': 'تم التأكيد',
+                'ASSIGNED': 'مع عامل التوصيل',
+                'OUT_FOR_DELIVERY': 'في الطريق',
+                'DELIVERED': 'تم التسليم',
+                'CANCELLED': 'ملغي'
+            };
+            return statusMap[status] || status;
+        }
+
+        function showSuccess(message) {
+            // تنفيذ toast message
+            const toast = document.createElement('div');
+            toast.className = 'toast success';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showError(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast error';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // تسجيل الخروج
+        document.getElementById('logoutLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

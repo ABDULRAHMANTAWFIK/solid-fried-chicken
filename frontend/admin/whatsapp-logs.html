@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سجل الواتساب - سوليد فرايد تشيكن</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <style>
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--secondary-black);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gold-primary);
+        }
+
+        .stat-card .label {
+            color: var(--gray-medium);
+            margin-top: 0.5rem;
+        }
+
+        .filters-bar {
+            background: var(--secondary-black);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group select, .filter-group input {
+            width: 100%;
+            padding: 0.5rem;
+            background: var(--primary-black);
+            border: 1px solid var(--gray-dark);
+            color: var(--white);
+            border-radius: 4px;
+        }
+
+        .logs-table {
+            background: var(--secondary-black);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .logs-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .logs-table th {
+            background: var(--primary-black);
+            color: var(--gold-primary);
+            padding: 1rem;
+            text-align: right;
+        }
+
+        .logs-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-dark);
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .status-indicator .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .status-indicator.sent .dot { background: var(--success); }
+        .status-indicator.failed .dot { background: var(--error); }
+        .status-indicator.skipped .dot { background: var(--warning); }
+
+        .message-preview {
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--gray-medium);
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+
+        .config-alert {
+            background: var(--warning);
+            color: var(--primary-black);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .config-alert button {
+            background: var(--primary-black);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                <img src="../assets/logo.png" alt="سوليد فرايد تشيكن">
+                <h3>سوليد فرايد تشيكن</h3>
+            </div>
+            
+            <ul class="admin-nav">
+                <li><a href="dashboard.html"><i>📊</i> الرئيسية</a></li>
+                <li><a href="orders.html"><i>📦</i> الطلبات</a></li>
+                <li><a href="menu.html"><i>🍗</i> إدارة القائمة</a></li>
+                <li><a href="customers.html"><i>👥</i> العملاء</a></li>
+                <li><a href="whatsapp-logs.html" class="active"><i>📱</i> سجل الواتساب</a></li>
+                <li><a href="settings.html"><i>⚙️</i> الإعدادات</a></li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>سجل إشعارات الواتساب</h1>
+                <div class="admin-user">
+                    <span id="adminName">المسؤول</span>
+                    <button class="admin-logout" id="logoutBtn">تسجيل الخروج</button>
+                </div>
+            </div>
+
+            <!-- تنبيه إذا لم يتم تكوين الواتساب -->
+            <div class="config-alert" id="configAlert" style="display: none;">
+                <span>⚠️ لم يتم تكوين إعدادات الواتساب بشكل كامل</span>
+                <button onclick="window.location.href='settings.html'">تكوين الإعدادات</button>
+            </div>
+
+            <!-- إحصائيات سريعة -->
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="value" id="totalMessages">0</div>
+                    <div class="label">إجمالي الرسائل</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="sentMessages">0</div>
+                    <div class="label">تم الإرسال</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="failedMessages">0</div>
+                    <div class="label">فشل الإرسال</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="skippedMessages">0</div>
+                    <div class="label">تم التجاهل</div>
+                </div>
+            </div>
+
+            <!-- فلاتر البحث -->
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <select id="statusFilter" onchange="applyFilters()">
+                        <option value="all">جميع الحالات</option>
+                        <option value="sent">تم الإرسال</option>
+                        <option value="failed">فشل الإرسال</option>
+                        <option value="skipped">تم التجاهل</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <input type="text" id="phoneFilter" placeholder="رقم الهاتف..." onkeyup="applyFilters()">
+                </div>
+
+                <div class="filter-group">
+                    <input type="text" id="orderFilter" placeholder="رقم الطلب..." onkeyup="applyFilters()">
+                </div>
+
+                <div class="filter-group">
+                    <input type="date" id="dateFilter" onchange="applyFilters()">
+                </div>
+
+                <button class="btn btn-gold" onclick="resetFilters()">إعادة تعيين</button>
+                <button class="btn btn-red" onclick="exportLogs()">تصدير</button>
+            </div>
+
+            <!-- جدول السجلات -->
+            <div class="logs-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>رقم الطلب</th>
+                            <th>رقم الهاتف</th>
+                            <th>الرسالة</th>
+                            <th>الحالة</th>
+                            <th>تفاصيل</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <!-- يتم تحميل السجلات هنا -->
+                        <tr>
+                            <td colspan="6" class="no-data">جاري تحميل السجلات...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- أرقام الصفحات -->
+            <div class="pagination" id="pagination"></div>
+        </main>
+    </div>
+
+    <!-- نافذة عرض التفاصيل -->
+    <div class="modal" id="logDetailModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeDetailModal()">&times;</span>
+            <h2>تفاصيل الرسالة</h2>
+            
+            <div class="detail-item">
+                <span class="label">رقم الطلب:</span>
+                <span class="value" id="detailOrderNumber"></span>
+            </div>
+            
+            <div class="detail-item">
+                <span class="label">رقم الهاتف:</span>
+                <span class="value" id="detailPhone"></span>
+            </div>
+            
+            <div class="detail-item">
+                <span class="label">التاريخ:</span>
+                <span class="value" id="detailDate"></span>
+            </div>
+            
+            <div class="detail-item">
+                <span class="label">الحالة:</span>
+                <span class="value" id="detailStatus"></span>
+            </div>
+            
+            <div class="detail-item">
+                <span class="label">الرسالة:</span>
+                <div class="value" id="detailMessage" style="background: var(--primary-black); padding: 1rem; border-radius: 4px; margin-top: 0.5rem;"></div>
+            </div>
+            
+            <div class="detail-item" id="errorDetail" style="display: none;">
+                <span class="label">سبب الخطأ:</span>
+                <div class="value" id="detailError" style="color: var(--error);"></div>
+            </div>
+            
+            <div class="detail-item" id="responseDetail" style="display: none;">
+                <span class="label">استجابة الخادم:</span>
+                <pre class="value" id="detailResponse" style="background: var(--primary-black); padding: 1rem; border-radius: 4px; overflow: auto;"></pre>
+            </div>
+            
+            <div class="detail-actions">
+                <button class="btn btn-gold" onclick="resendMessage()" id="resendBtn">إعادة إرسال</button>
+                <button class="btn" onclick="closeDetailModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let totalPages = 1;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAdminAuth();
+            checkWhatsAppConfig();
+            loadLogs();
+            loadStats();
+        });
+
+        function checkAdminAuth() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!user || user.role !== 'admin') {
+                window.location.href = '../login.html';
+                return;
+            }
+            document.getElementById('adminName').textContent = user.full_name || 'المسؤول';
+        }
+
+        async function checkWhatsAppConfig() {
+            try {
+                const response = await fetch('/api/admin/whatsapp/config', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                const config = await response.json();
+                
+                if (!config.isConfigured) {
+                    document.getElementById('configAlert').style.display = 'flex';
+                }
+            } catch (error) {
+                console.error('Error checking config:', error);
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/admin/whatsapp/stats', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                const stats = await response.json();
+
+                document.getElementById('totalMessages').textContent = stats.total || 0;
+                document.getElementById('sentMessages').textContent = stats.sent || 0;
+                document.getElementById('failedMessages').textContent = stats.failed || 0;
+                document.getElementById('skippedMessages').textContent = stats.skipped || 0;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadLogs() {
+            try {
+                const status = document.getElementById('statusFilter').value;
+                const phone = document.getElementById('phoneFilter').value;
+                const order = document.getElementById('orderFilter').value;
+                const date = document.getElementById('dateFilter').value;
+
+                const params = new URLSearchParams({
+                    page: currentPage,
+                    status: status !== 'all' ? status : '',
+                    phone: phone,
+                    order: order,
+                    date: date
+                });
+
+                const response = await fetch(`/api/admin/whatsapp/logs?${params}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayLogs(data.logs);
+                    updatePagination(data.pagination);
+                }
+            } catch (error) {
+                showError('حدث خطأ في تحميل السجلات');
+            }
+        }
+
+        function displayLogs(logs) {
+            const tbody = document.getElementById('logsTableBody');
+            
+            if (!logs || logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">لا توجد سجلات</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = logs.map(log => `
+                <tr onclick="showLogDetails(${JSON.stringify(log).replace(/"/g, '&quot;')})">
+                    <td>${new Date(log.created_at).toLocaleString('ar-EG')}</td>
+                    <td>${log.order_id ? `#${log.order_id}` : '-'}</td>
+                    <td>${log.recipient_phone}</td>
+                    <td><div class="message-preview">${log.message_body}</div></td>
+                    <td>
+                        <span class="status-indicator ${log.status}">
+                            <span class="dot"></span>
+                            ${log.status === 'sent' ? 'تم الإرسال' : 
+                              log.status === 'failed' ? 'فشل' : 'تم التجاهل'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn-sm" onclick="event.stopPropagation(); showLogDetails(${JSON.stringify(log).replace(/"/g, '&quot;')})">
+                            عرض التفاصيل
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updatePagination(pagination) {
+            totalPages = pagination.totalPages;
+            const paginationEl = document.getElementById('pagination');
+            
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+            
+            paginationEl.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            loadLogs();
+        }
+
+        function applyFilters() {
+            currentPage = 1;
+            loadLogs();
+        }
+
+        function resetFilters() {
+            document.getElementById('statusFilter').value = 'all';
+            document.getElementById('phoneFilter').value = '';
+            document.getElementById('orderFilter').value = '';
+            document.getElementById('dateFilter').value = '';
+            applyFilters();
+        }
+
+        let currentLog = null;
+
+        function showLogDetails(log) {
+            currentLog = log;
+            
+            document.getElementById('detailOrderNumber').textContent = log.order_id ? `#${log.order_id}` : '-';
+            document.getElementById('detailPhone').textContent = log.recipient_phone;
+            document.getElementById('detailDate').textContent = new Date(log.created_at).toLocaleString('ar-EG');
+            document.getElementById('detailStatus').textContent = 
+                log.status === 'sent' ? 'تم الإرسال' : 
+                log.status === 'failed' ? 'فشل الإرسال' : 'تم التجاهل';
+            document.getElementById('detailMessage').textContent = log.message_body;
+            
+            if (log.error_message) {
+                document.getElementById('errorDetail').style.display = 'block';
+                document.getElementById('detailError').textContent = log.error_message;
+            } else {
+                document.getElementById('errorDetail').style.display = 'none';
+            }
+            
+            if (log.provider_response) {
+                document.getElementById('responseDetail').style.display = 'block';
+                document.getElementById('detailResponse').textContent = JSON.stringify(JSON.parse(log.provider_response), null, 2);
+            } else {
+                document.getElementById('responseDetail').style.display = 'none';
+            }
+            
+            document.getElementById('resendBtn').style.display = log.status !== 'sent' ? 'inline-block' : 'none';
+            
+            document.getElementById('logDetailModal').classList.add('active');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('logDetailModal').classList.remove('active');
+        }
+
+        async function resendMessage() {
+            if (!currentLog) return;
+
+            try {
+                const response = await fetch('/api/admin/whatsapp/resend', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        logId: currentLog.id
+                    })
+                });
+
+                if (response.ok) {
+                    showSuccess('تم إعادة إرسال الرسالة');
+                    closeDetailModal();
+                    loadLogs();
+                    loadStats();
+                }
+            } catch (error) {
+                showError('حدث خطأ في إعادة الإرسال');
+            }
+        }
+
+        function exportLogs() {
+            const status = document.getElementById('statusFilter').value;
+            const phone = document.getElementById('phoneFilter').value;
+            const order = document.getElementById('orderFilter').value;
+            const date = document.getElementById('dateFilter').value;
+
+            const params = new URLSearchParams({
+                status: status !== 'all' ? status : '',
+                phone: phone,
+                order: order,
+                date: date,
+                export: 'true'
+            });
+
+            window.location.href = `/api/admin/whatsapp/export?${params}&token=${localStorage.getItem('token')}`;
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '../login.html';
+        });
+
+        function showSuccess(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast success';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showError(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast error';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
