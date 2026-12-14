@@ -5,6 +5,7 @@ import { MarqueeTicker } from './components/MarqueeTicker';
 import { BrandStory } from './components/BrandStory';
 import { BestSellers } from './components/BestSellers';
 import { MascotSection } from './components/MascotSection';
+import { MatchDay } from './components/MatchDay';
 import { LocationsSection } from './components/LocationsSection';
 import { FinalCTA } from './components/FinalCTA';
 import { Footer } from './components/Footer';
@@ -131,6 +132,7 @@ export function App() {
               onNavigateMenu={navigateToMenu}
             />
             <MascotSection />
+            <MatchDay onOpenOrder={() => setIsOrderOpen(true)} />
             <LocationsSection />
             <FinalCTA onOpenOrder={() => setIsOrderOpen(true)} />
           </main>

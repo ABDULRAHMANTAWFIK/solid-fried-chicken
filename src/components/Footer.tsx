@@ -160,11 +160,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateMenu }) => {
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-headline">
-          <div className="flex items-center gap-2">
-            <span>© {new Date().getFullYear()} جميع الحقوق محفوظة لمطعم سوليد فرايد تشيكن (SOLID).</span>
-            <span className="text-zinc-600">•</span>
-            <span className="flex items-center gap-1 text-zinc-300 font-bold">
-              صُنع بكل فخر في مصر 🇪🇬
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-zinc-400">
+            <span className="text-zinc-300 font-semibold tracking-wide">
+              © 2026 Solid Fried Chicken. All rights reserved.
+            </span>
+            <span className="text-zinc-700 hidden sm:inline">•</span>
+            <span className="text-zinc-400">
+              جميع الحقوق محفوظة لمطعم سوليد فرايد تشيكن (SOLID) 🇪🇬
             </span>
           </div>
 
@@ -175,6 +177,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateMenu }) => {
             <span>اطلع لأول الصفحة</span>
             <ArrowUp className="w-4 h-4 text-[#E60012]" />
           </button>
+        </div>
+
+        {/* Developer credit — as in the original version */}
+        <div className="mt-8 pt-6 border-t border-zinc-900/80 flex flex-col sm:flex-row items-center justify-center text-center text-xs font-mono text-zinc-500">
+          <p className="tracking-wide text-zinc-400" dir="ltr">
+            Designed &amp; Developed by{' '}
+            <a
+              href="#"
+              className="text-zinc-200 hover:text-[#E60012] font-semibold transition-colors duration-200 underline decoration-zinc-700 hover:decoration-[#E60012] underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#E60012] focus:ring-offset-2 focus:ring-offset-[#050507] rounded px-1 py-0.5 inline-block"
+              title="Developer Portfolio / Contact"
+            >
+              [ENG : ABDULRAHMAN TAWFIK]
+            </a>
+          </p>
         </div>
       </div>
     </footer>
