@@ -289,7 +289,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                 />
 
                 {/* Falling chicken pieces */}
-<div className="absolute inset-0 flex items-center justify-center pointer-events-none scale-[0.76] sm:scale-[1.0]">
+<div className="absolute inset-0 pointer-events-none" style={{ zIndex: 26, clipPath: 'inset(0 0 71% 0)' }}>
+                <div className="absolute inset-0 flex items-center justify-center scale-[0.76] sm:scale-[1.0]">
                   {BUCKET_PIECES.map((piece, t) => (
                     <div
                       key={piece.id}
@@ -305,6 +306,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                       />
                     </div>
                   ))}
+                </div>
                 </div>
 
                 {/* Bucket front covers the pile's lower half */}
