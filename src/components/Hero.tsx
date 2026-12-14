@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Flame, ArrowLeft, Sparkles, ShieldCheck, Clock, Award, Phone } from 'lucide-react';
@@ -54,7 +54,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
     });
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const spawnCrumbs = (landX: number, landY: number) => {
       const layer = particleRef.current;
       if (!layer) return;
@@ -109,7 +109,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
           const rect = bucketRef.current.getBoundingClientRect();
           centerOffset = window.innerWidth / 2 - (rect.left + rect.width / 2);
         }
-        gsap.set(bucketRef.current, { x: centerOffset, opacity: 1, scale: isMobile ? 1 : 1.08 });
+        gsap.set(bucketRef.current, { x: centerOffset, opacity: 0, scale: isMobile ? 0.92 : 0.98 });
         BUCKET_PIECES.forEach((piece, t) => {
           const el = pieceRefs.current[t];
           if (el) gsap.set(el, { x: piece.startX, y: piece.startY, rotation: piece.startRot, scale: piece.landScale * 0.8, opacity: 0 });
@@ -118,19 +118,40 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
         gsap.set(ctaRef.current, { opacity: 0, y: 25 });
 
         const tl = gsap.timeline({
+          paused: true,
           onComplete: () => {
             setAnimationDone(true);
             gsap.to(bucketRef.current, { y: -8, rotation: 0.6, duration: 3.2, ease: 'sine.inOut', repeat: -1, yoyo: true });
           },
         });
         timelineRef.current = tl;
+        // 1) The box appears first, centered — then the rain begins
+        tl.to(bucketRef.current, { opacity: 1, scale: isMobile ? 1 : 1.08, duration: 0.45, ease: 'power3.out' }, 0);
+        const ready = Promise.all(
+          [
+            'images/solid_bucket_back.webp',
+            'images/solid_bucket_front.webp',
+            'images/chicken_drumstick_single.webp',
+            'images/chicken_bites_transparent.webp',
+          ].map(
+            (src) =>
+              new Promise<void>((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve();
+                img.onerror = () => resolve();
+                img.src = asset(src);
+                if (img.complete) resolve();
+              })
+          )
+        );
+        Promise.race([ready, new Promise((r) => setTimeout(r, 1200))]).then(() => tl.play());
 
         // The rain: one piece every 0.11s, gravity fall, squash, elastic settle,
         // bucket shake and a burst of crumbs on every landing
         BUCKET_PIECES.forEach((piece, r) => {
           const el = pieceRefs.current[r];
           if (!el) return;
-          const at = 0.1 + r * 0.11;
+          const at = 0.55 + r * 0.11;
           tl.to(el, { opacity: 1, x: piece.landX, y: piece.landY, rotation: piece.landRot, scale: piece.landScale, duration: 0.32, ease: 'power3.in' }, at)
             .to(el, { y: piece.landY + 5, duration: 0.05, ease: 'power1.in' }, at + 0.32)
             .to(el, { y: piece.landY, duration: 0.16, ease: 'elastic.out(1.15, 0.5)' }, at + 0.37);
@@ -145,9 +166,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
         });
 
         // Bucket slides home, then the words arrive
-        tl.to(bucketRef.current, { x: 0, scale: 1, duration: 0.95, ease: 'power3.inOut' }, 1.55);
-        tl.to(textColRef.current, { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out' }, 1.9)
-          .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }, 2.15);
+        tl.to(bucketRef.current, { x: 0, scale: 1, duration: 0.95, ease: 'power3.inOut' }, 2.0);
+        tl.to(textColRef.current, { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out' }, 2.35)
+          .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }, 2.6);
 
         gsap.to(stageWrapRef.current, {
           y: 55,
@@ -186,7 +207,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center min-h-[75vh]">
           {/* Text column */}
-          <div ref={textColRef} className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-right">
+          <div ref={textColRef} style={{ opacity: 0 }} className="order-2 lg:order-1 lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-right">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-950/70 border border-[#E60012]/60 text-white text-xs sm:text-sm font-headline mb-6 shadow-xl">
               <Flame className="w-4 h-4 text-[#E60012] fill-[#E60012] animate-pulse" />
               <span>أقرمش وألذ فرايد تشيكن فريش في مصر كلها 🔥</span>
@@ -252,12 +273,12 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
           </div>
 
           {/* Bucket stage */}
-          <div className="lg:col-span-5 relative flex items-center justify-center">
+          <div className="order-1 lg:order-2 lg:col-span-5 relative flex items-center justify-center">
             <div ref={stageWrapRef} className="relative flex items-center justify-center w-full">
               <div
                 ref={bucketRef}
                 className="relative w-[min(92vw,340px)] h-[min(92vw,340px)] sm:w-[440px] sm:h-[440px] md:w-[480px] md:h-[480px] flex items-center justify-center"
-                style={{ willChange: 'transform, opacity' }}
+                style={{ willChange: 'transform, opacity', opacity: 0 }}
               >
                 {/* Ground shadows */}
                 <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[300px] sm:w-[380px] h-[40px] bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.8)_0%,transparent_70%)] rounded-[100%] pointer-events-none" />
@@ -273,13 +294,13 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                 />
 
                 {/* Falling chicken pieces */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none scale-[0.7] sm:scale-100">
                   {BUCKET_PIECES.map((piece, t) => (
                     <div
                       key={piece.id}
                       ref={(el) => { pieceRefs.current[t] = el; }}
                       className="absolute"
-                      style={{ width: piece.width, height: piece.height, zIndex: piece.zIndex, willChange: 'transform, opacity' }}
+                      style={{ width: piece.width, height: piece.height, zIndex: piece.zIndex, willChange: 'transform, opacity', opacity: 0 }}
                     >
                       <img
                         src={asset(piece.src)}
