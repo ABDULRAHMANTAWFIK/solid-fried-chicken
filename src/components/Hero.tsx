@@ -33,7 +33,7 @@ const BUCKET_PIECES = [
   { id: 5, src: 'images/chicken_drumstick_single.webp', name: 'دبوس الطبقة الوسطى يمين', landX: 40, landY: -156, landRot: 10, landScale: 0.95, width: 260, height: 175, startRot: 18, zIndex: 15, flipX: true },
   { id: 6, src: 'images/chicken_bites_transparent.webp', name: 'قلب الجبل بالمنتصف', landX: 0, landY: -176, landRot: 1, landScale: 1.08, width: 235, height: 235, startRot: -7, zIndex: 16 },
   { id: 7, src: 'images/chicken_bites_transparent.webp', name: 'كتلة تسند القمة', landX: -20, landY: -202, landRot: 5, landScale: 1.02, width: 220, height: 220, startRot: 12, zIndex: 17 },
-  { id: 8, src: 'images/chicken_drumstick_single.webp', name: 'دبوس القمة الذهبي', landX: 14, landY: -228, landRot: 14, landScale: 1, width: 245, height: 165, startRot: 22, zIndex: 18 },
+  { id: 8, src: 'images/chicken_drumstick_single.webp', name: 'دبوس القمة الذهبي', landX: -2, landY: -228, landRot: 14, landScale: 1, width: 245, height: 165, startRot: 22, zIndex: 18 },
 ] as const;
 
 /** How far above its landing spot each piece starts its drop (px). */
@@ -289,7 +289,10 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                 />
 
                 {/* Falling chicken pieces */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none scale-[0.7] sm:scale-100">
+                <div
+                  className="absolute inset-0 flex items-center justify-center pointer-events-none scale-[0.7] sm:scale-100"
+                  style={{ clipPath: 'polygon(9.5% 0%, 90.5% 0%, 90.5% 26%, 80% 100%, 20% 100%, 9.5% 26%)' }}
+                >
                   {BUCKET_PIECES.map((piece, t) => (
                     <div
                       key={piece.id}
@@ -322,7 +325,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
 
                 {animationDone && (
                   <>
-                    <div className="absolute -bottom-4 -right-2 sm:-right-4 bg-zinc-900/95 border-2 border-[#E60012] p-3.5 sm:p-4 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.9)] flex items-center gap-3 z-30">
+                    <div className="absolute -bottom-4 right-1 sm:-right-4 bg-zinc-900/95 border-2 border-[#E60012] p-3.5 sm:p-4 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.9)] flex items-center gap-3 z-30">
                       <div className="w-11 h-11 rounded-xl bg-[#E60012] flex items-center justify-center font-headline text-xl text-white shadow-md shrink-0">
                         ٤٨<span className="text-[10px]">س</span>
                       </div>
@@ -331,7 +334,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                         <div className="text-zinc-400 text-[10px] sm:text-xs mt-0.5">طعم واصل لحد العظم</div>
                       </div>
                     </div>
-                    <div className="absolute -top-4 -left-2 sm:-left-4 bg-black/90 border border-yellow-500/50 px-3.5 py-2 rounded-xl shadow-2xl flex items-center gap-2 z-30">
+                    <div className="absolute -top-4 left-1 sm:-left-4 bg-black/90 border border-yellow-500/50 px-3.5 py-2 rounded-xl shadow-2xl flex items-center gap-2 z-30">
                       <span className="text-lg">🍗</span>
                       <div>
                         <span className="font-headline text-yellow-400 text-sm sm:text-base">١٠٠٪</span>

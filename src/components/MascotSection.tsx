@@ -178,7 +178,7 @@ export const MascotSection: React.FC = () => {
         style={{ willChange: 'transform, opacity', transform: 'translateY(100%)', opacity: 0 }}
       >
         <img
-          src={asset('images/brand_crunch_macro.webp')}
+          src={asset('images/brand_crunch_macro.jpg')}
           alt="قرمشة سوليد"
           className="w-full h-full object-cover object-center"
           loading="lazy"

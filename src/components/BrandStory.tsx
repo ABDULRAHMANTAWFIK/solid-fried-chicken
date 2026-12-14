@@ -81,8 +81,8 @@ export const BrandStory: React.FC = () => {
       className="relative py-28 sm:py-36 bg-[#08080a] overflow-hidden"
     >
       {/* Background Volumetric Ambience */}
-      <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-[#E60012]/12 blur-[170px] rounded-full pointer-events-none -translate-y-1/2" />
-      <div className="absolute bottom-0 left-0 w-[450px] h-[450px] bg-[#FF6B00]/10 blur-[150px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(230,0,18,0.14)_0%,transparent_70%)] rounded-full pointer-events-none -translate-y-1/2" />
+      <div className="absolute bottom-0 left-0 w-[450px] h-[450px] bg-[radial-gradient(circle,rgba(255,107,0,0.12)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       {/* Mascot Watermark Background */}
       <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[400px] opacity-[0.03] pointer-events-none select-none">
@@ -189,17 +189,21 @@ export const BrandStory: React.FC = () => {
 
           {/* Left Column (in RTL): Macro Crunch Image */}
           <div ref={imageContainerRef} className="lg:col-span-6 relative">
-            <div className="relative rounded-3xl overflow-hidden border-2 border-red-950/80 shadow-[0_25px_80px_rgba(230,0,18,0.35)] group">
+            <div className="relative rounded-3xl overflow-hidden border-2 border-red-950/80 shadow-[0_25px_80px_rgba(230,0,18,0.35)] group bg-[#140c07]">
               <img
-                src={asset('images/brand_crunch_macro.webp')}
+                src={asset('images/brand_crunch_macro.jpg')}
                 alt="تندر فراخ مقرمشة سخنة من سوليد"
-                className="w-full h-[450px] sm:h-[540px] object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                loading="lazy"
+                decoding="async"
+                onLoad={(e) => { e.currentTarget.style.opacity = '1'; }}
+                style={{ opacity: 0 }}
+                className="w-full h-[450px] sm:h-[540px] object-cover object-center group-hover:scale-105 transition-[transform,opacity] duration-700"
               />
 
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-80" />
 
               {/* Bottom Quote Overlay */}
-              <div className="absolute bottom-6 left-6 right-6 p-6 rounded-2xl bg-black/85 backdrop-blur-md border border-zinc-800">
+              <div className="absolute bottom-6 left-6 right-6 p-6 rounded-2xl bg-black/90 border border-zinc-800">
                 <div className="flex items-center gap-2 text-[#E60012] font-headline text-xs mb-1.5">
                   <span className="w-2 h-2 rounded-full bg-[#E60012] animate-ping" />
                   <span>تعهد سوليد بالجودة</span>
