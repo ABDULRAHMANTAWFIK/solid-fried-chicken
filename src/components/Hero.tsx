@@ -7,6 +7,23 @@ import { asset } from '../utils/asset';
 
 gsap.registerPlugin(ScrollTrigger);
 
+
+/**
+ * Chicken pieces in falling order: back row first, then the front row,
+ * so the bucket visibly fills up piece by piece. `spin` is the extra
+ * rotation each piece has while it falls; it settles to 0 on landing.
+ */
+const BUCKET_PIECES = [
+  { src: 'images/chicken_bites_transparent.webp', wrap: 'left-[23%] top-[-3%] w-[54%] z-10', spin: -18 },
+  { src: 'images/chicken_drumstick_single.webp', wrap: 'left-[-7%] top-[5%] w-[55%] -rotate-[26deg] z-10', spin: 32 },
+  { src: 'images/chicken_drumstick_single.webp', wrap: 'right-[-7%] top-[3%] w-[55%] rotate-[26deg] -scale-x-100 z-10', spin: -30 },
+  { src: 'images/chicken_bites_transparent.webp', wrap: 'left-[1%] top-[11%] w-[45%] z-[15]', spin: 22 },
+  { src: 'images/chicken_bites_transparent.webp', wrap: 'right-[1%] top-[10%] w-[45%] z-[15]', spin: -24 },
+  { src: 'images/chicken_drumstick_single.webp', wrap: 'left-[25%] top-[13%] w-[50%] -rotate-[10deg] z-[15]', spin: 26 },
+  { src: 'images/chicken_drumstick_single.webp', wrap: 'left-[-3%] top-[17%] w-[47%] rotate-[16deg] z-[15]', spin: -34 },
+  { src: 'images/chicken_bites_transparent.webp', wrap: 'right-[24%] top-[16%] w-[42%] z-[15]', spin: 20 },
+] as const;
+
 interface HeroProps {
   onOpenOrder: () => void;
   onNavigateMenu?: () => void;
@@ -75,15 +92,38 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
             '-=0.4'
           );
 
-        // Chicken pieces drop into the bucket, one after another
-        tl.fromTo(
-          '.bucket-piece',
-          { opacity: 0, y: -120, scale: 0.82 },
-          { opacity: 1, y: 0, scale: 1, stagger: 0.16, duration: 0.9, ease: 'bounce.out' },
-          0.6
-        );
+        // ── CHICKEN RAIN: pieces fall from above, one by one, filling the bucket ──
+        // Each piece starts high above the stage, accelerates downward like
+        // gravity (power2.in), spins a little, then lands with a tiny squash.
+        // Transform-only, so it stays smooth on mobile.
+        const pieces = gsap.utils.toArray<HTMLElement>('.bucket-piece');
+        const FALL_START = 0.35;
+        const FALL_GAP = 0.27;
+        const FALL_TIME = 0.58;
+        pieces.forEach((piece, i) => {
+          const at = FALL_START + i * FALL_GAP;
+          tl.fromTo(
+            piece,
+            { y: -380, rotation: Number(piece.dataset.spin || 0), opacity: 1 },
+            { y: 0, rotation: 0, duration: FALL_TIME, ease: 'power2.in' },
+            at
+          );
+          // landing squash
+          tl.to(
+            piece,
+            { scaleY: 0.9, scaleX: 1.05, duration: 0.07, ease: 'power1.out', yoyo: true, repeat: 1 },
+            at + FALL_TIME
+          );
+          // bucket absorbs each landing with a tiny dip
+          tl.to(
+            '.bucket-shell',
+            { y: 3, duration: 0.06, ease: 'power1.out', yoyo: true, repeat: 1 },
+            at + FALL_TIME
+          );
+        });
+        const filledAt = FALL_START + (pieces.length - 1) * FALL_GAP + FALL_TIME;
 
-        // ── 2. CONTINUOUS FLOATING MOTION (transform-only, mobile-smooth) ──
+        // ── 2. GENTLE IDLE MOTION after the bucket is full ──
         gsap.to('.hero-chicken-inner', {
           y: -8,
           rotation: -0.6,
@@ -91,15 +131,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
           ease: 'sine.inOut',
           repeat: -1,
           yoyo: true,
-        });
-        gsap.to('.bucket-piece', {
-          y: -7,
-          duration: 2.1,
-          ease: 'sine.inOut',
-          repeat: -1,
-          yoyo: true,
-          stagger: { each: 0.35, from: 'start' },
-          delay: 2.0,
+          delay: filledAt,
         });
 
         // ── 3. SMOOTH SCROLL PARALLAX ─────────────────────────────────────
@@ -145,9 +177,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
         ref={backgroundGlowRef}
         className="absolute inset-0 pointer-events-none overflow-hidden z-0"
       >
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] sm:w-[950px] h-[550px] bg-gradient-to-tr from-[#E60012]/30 via-[#FF6B00]/15 to-transparent blur-[150px] rounded-full" />
-        <div className="absolute -bottom-24 left-10 w-[500px] h-[400px] bg-[#E60012]/15 blur-[140px] rounded-full" />
-        <div className="absolute inset-0 bg-grain opacity-30 mix-blend-overlay" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] sm:w-[950px] h-[550px] bg-[radial-gradient(ellipse_at_center,rgba(230,0,18,0.28)_0%,rgba(255,107,0,0.12)_45%,transparent_70%)] rounded-full" />
+        <div className="absolute -bottom-24 left-10 w-[500px] h-[400px] bg-[radial-gradient(ellipse_at_center,rgba(230,0,18,0.16)_0%,transparent_70%)] rounded-full" />
+        <div className="absolute inset-0 bg-grain opacity-20" />
       </div>
 
       {/* Subtle Geometric Background Grid */}
@@ -165,7 +197,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
           <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-right">
             
             {/* Top Tagline Badge */}
-            <div className="hero-badge-tag inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-950/70 border border-[#E60012]/60 text-white text-xs sm:text-sm font-headline mb-6 backdrop-blur-md shadow-[0_0_20px_rgba(230,0,18,0.3)]">
+            <div className="hero-badge-tag inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-950/70 border border-[#E60012]/60 text-white text-xs sm:text-sm font-headline mb-6 shadow-[0_0_20px_rgba(230,0,18,0.3)]">
               <Flame className="w-4 h-4 text-[#E60012] fill-[#E60012] animate-pulse" />
               <span>أقرمش فرايد تشيكن فريش في مصر 🔥</span>
               <Sparkles className="w-3.5 h-3.5 text-yellow-400" />
@@ -219,7 +251,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                     el?.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}
-                className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white font-headline text-lg border border-zinc-700 hover:border-[#E60012] transition-all duration-300 flex items-center justify-center gap-2 group backdrop-blur-md cursor-pointer"
+                className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white font-headline text-lg border border-zinc-700 hover:border-[#E60012] transition-all duration-300 flex items-center justify-center gap-2 group cursor-pointer"
               >
                 <span>تصفح المنيو الكامل والأسعار</span>
                 <span className="w-2.5 h-2.5 rounded-full bg-[#E60012] group-hover:scale-150 transition-transform" />
@@ -256,12 +288,15 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
           {/* Left Column (in RTL): Hero Cinematic Product Centerpiece */}
           <div className="lg:col-span-5 relative flex items-center justify-center">
             
+            {/* Ambient red radial glow behind the bucket */}
+            <div className="absolute w-[420px] sm:w-[600px] h-[420px] sm:h-[600px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(230,0,18,0.25)_0%,rgba(255,77,0,0.12)_40%,transparent_70%)] pointer-events-none" />
+
             {/* Ambient Circular Red Halo */}
-            <div className="absolute w-[360px] sm:w-[480px] h-[360px] sm:h-[480px] rounded-full border border-red-600/25 bg-gradient-to-b from-[#E60012]/20 to-transparent blur-2xl pointer-events-none animate-pulse" />
+            <div className="absolute w-[360px] sm:w-[480px] h-[360px] sm:h-[480px] rounded-full border border-red-600/25 bg-gradient-to-b from-[#E60012]/20 to-transparent pointer-events-none" />
             <div className="absolute w-[320px] sm:w-[420px] h-[320px] sm:h-[420px] rounded-full border border-dashed border-[#E60012]/40 pointer-events-none animate-[spin_50s_linear_infinite]" />
 
             {/* Centerpiece: Solid bucket with chicken pieces dropping in */}
-            <div ref={chickenImageRef} className="relative z-10 w-[min(88vw,400px)] sm:max-w-[500px] sm:w-full">
+            <div ref={chickenImageRef} className="relative z-10 w-[min(92vw,360px)] sm:w-[440px] lg:w-[540px]">
               <div className="hero-chicken-inner relative aspect-[4/4.35] will-change-transform">
                 {/* Back rim of the bucket */}
                 <img
@@ -269,36 +304,24 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                   alt=""
                   aria-hidden="true"
                   draggable={false}
-                  className="absolute inset-x-[4%] bottom-0 w-[92%] z-0 select-none pointer-events-none"
+                  className="bucket-shell absolute inset-x-[4%] bottom-0 w-[92%] z-0 select-none pointer-events-none will-change-transform"
                 />
 
-                {/* Chicken pieces (tucked behind the bucket front) */}
-                <div className="absolute left-1/2 -translate-x-1/2 top-[1%] w-[60%] z-10 pointer-events-none">
-                  <img
-                    src={asset('images/chicken_bites_transparent.webp')}
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    className="bucket-piece w-full select-none will-change-transform drop-shadow-[0_18px_24px_rgba(0,0,0,0.55)]"
-                  />
-                </div>
-                <div className="absolute left-[-3%] top-[11%] w-[57%] -rotate-[22deg] z-10 pointer-events-none">
-                  <img
-                    src={asset('images/chicken_drumstick_single.webp')}
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    className="bucket-piece w-full select-none will-change-transform drop-shadow-[0_18px_24px_rgba(0,0,0,0.55)]"
-                  />
-                </div>
-                <div className="absolute right-[-3%] top-[9%] w-[57%] rotate-[22deg] -scale-x-100 z-10 pointer-events-none">
-                  <img
-                    src={asset('images/chicken_drumstick_single.webp')}
-                    alt="علبة سوليد مليانة قطع فراخ مقرمشة"
-                    draggable={false}
-                    className="bucket-piece w-full select-none will-change-transform drop-shadow-[0_18px_24px_rgba(0,0,0,0.55)]"
-                  />
-                </div>
+                {/* Chicken pieces rain in from above and fill the bucket.
+                    They sit behind the bucket front, so their lower halves
+                    are tucked inside it. */}
+                {BUCKET_PIECES.map((piece, i) => (
+                  <div key={i} className={`absolute ${piece.wrap} pointer-events-none`}>
+                    <img
+                      src={asset(piece.src)}
+                      alt={i === 0 ? 'علبة سوليد بتتملي قطع فراخ مقرمشة' : ''}
+                      aria-hidden={i !== 0}
+                      draggable={false}
+                      data-spin={piece.spin}
+                      className="bucket-piece w-full select-none will-change-transform"
+                    />
+                  </div>
+                ))}
 
                 {/* Bucket front covers the lower half of the pieces */}
                 <img
@@ -307,10 +330,10 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                   aria-hidden="true"
                   draggable={false}
                   fetchPriority="high"
-                  className="absolute inset-x-[4%] bottom-0 w-[92%] z-20 select-none pointer-events-none drop-shadow-[0_30px_50px_rgba(230,0,18,0.35)]"
+                  className="bucket-shell absolute inset-x-[4%] bottom-0 w-[92%] z-20 select-none pointer-events-none will-change-transform"
                 />
 
-                <div className="absolute top-2 left-2 sm:top-4 sm:left-4 z-30 bg-black/85 backdrop-blur-md border border-red-500/50 rounded-xl px-3.5 py-1.5 flex items-center gap-2 shadow-lg">
+                <div className="absolute top-2 left-2 sm:top-4 sm:left-4 z-30 bg-black/85 border border-red-500/50 rounded-xl px-3.5 py-1.5 flex items-center gap-2 shadow-lg">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#E60012] animate-ping" />
                   <span className="text-xs font-headline text-white">
                     تجهيز وقلي فريش فوراً 🔥
@@ -319,7 +342,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
               </div>
 
             {/* Floating Badge 1 - Bottom Right */}
-              <div className="hero-floating-pill absolute -bottom-5 -right-4 sm:-right-6 bg-zinc-900/95 border-2 border-[#E60012] p-4 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.8)] backdrop-blur-xl flex items-center gap-3.5 z-20">
+              <div className="hero-floating-pill absolute -bottom-5 -right-4 sm:-right-6 bg-zinc-900/95 border-2 border-[#E60012] p-4 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.8)] flex items-center gap-3.5 z-20">
                 <div className="w-12 h-12 rounded-xl bg-[#E60012] flex items-center justify-center font-headline text-2xl text-white shadow-md shrink-0">
                   ٤٨<span className="text-xs">س</span>
                 </div>
@@ -332,7 +355,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
               </div>
 
               {/* Floating Badge 2 - Top Right */}
-              <div className="hero-floating-pill absolute -top-5 -right-3 sm:-right-4 bg-black/90 border border-yellow-500/40 px-4 py-2.5 rounded-xl shadow-xl backdrop-blur-md flex items-center gap-2.5 z-20">
+              <div className="hero-floating-pill absolute -top-5 -right-3 sm:-right-4 bg-black/90 border border-yellow-500/40 px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2.5 z-20">
                 <span className="text-xl">🍗</span>
                 <div>
                   <span className="font-headline text-yellow-400 text-lg">١٠٠٪</span>
