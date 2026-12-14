@@ -53,8 +53,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
   // Preload the bucket layers so the rain starts instantly
   useEffect(() => {
     [
-      'images/solid_bucket_back.webp',
-      'images/solid_bucket_front.webp',
+      'images/solid_bucket_full_v8.webp',
+      'images/solid_bucket_full_v8.webp',
       'images/chicken_drumstick_single.webp',
       'images/chicken_bites_transparent.webp',
       'solid_mascot.webp',
@@ -281,7 +281,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
 
                 {/* Bucket interior (back rim) */}
                 <img
-                  src={asset('images/solid_bucket_back.webp')}
+                  src={asset('images/solid_bucket_full_v8.webp')}
                   alt="Solid Bucket Interior"
                   draggable={false}
                   className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
@@ -289,7 +289,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                 />
 
                 {/* Falling chicken pieces */}
-<div className="absolute inset-0 pointer-events-none" style={{ zIndex: 26, clipPath: 'inset(0 0 71% 0)' }}>
+<div className="absolute inset-0 pointer-events-none" style={{ zIndex: 26, clipPath: 'inset(0 0 71% 0)', opacity: animationDone ? 0 : 1, transition: 'opacity 0.7s ease' }}>
                 <div className="absolute inset-0 flex items-center justify-center scale-[0.76] sm:scale-[1.0]">
                   {BUCKET_PIECES.map((piece, t) => (
                     <div
@@ -309,15 +309,6 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                 </div>
                 </div>
 
-                {/* Bucket front covers the pile's lower half */}
-                <img
-                  src={asset('images/solid_bucket_front.webp')}
-                  alt="Solid Fried Chicken Official Bucket"
-                  draggable={false}
-                  fetchPriority="high"
-                  className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
-                  style={{ zIndex: 25 }}
-                />
 
                 {/* Crumb particles layer */}
                 <div ref={particleRef} className="absolute inset-0 pointer-events-none" style={{ zIndex: 35 }} />
