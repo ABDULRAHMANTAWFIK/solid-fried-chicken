@@ -26,14 +26,14 @@ interface HeroProps {
  * outside the box, and the fall is calm instead of a fast rain.
  */
 const BUCKET_PIECES = [
-  { id: 1, src: 'images/chicken_bites_transparent.webp', name: 'قطع مقرمشة قاع الفوهة يسار', landX: -34, landY: -80, landRot: -5, landScale: 1, width: 205, height: 205, startRot: -14, zIndex: 11 },
-  { id: 2, src: 'images/chicken_drumstick_single.webp', name: 'دبوس ذهبي قاع الفوهة يمين', landX: 39, landY: -84, landRot: 14, landScale: 0.92, width: 240, height: 160, startRot: 24, zIndex: 12, flipX: true },
-  { id: 3, src: 'images/chicken_bites_transparent.webp', name: 'قطع مقرمشة منتصف الفوهة', landX: -3, landY: -94, landRot: 2, landScale: 1.05, width: 235, height: 235, startRot: 8, zIndex: 13 },
-  { id: 4, src: 'images/chicken_bites_transparent.webp', name: 'طبقة وسطى يسار', landX: -36, landY: -124, landRot: -5, landScale: 1.02, width: 230, height: 230, startRot: -12, zIndex: 14 },
-  { id: 5, src: 'images/chicken_drumstick_single.webp', name: 'دبوس الطبقة الوسطى يمين', landX: 33, landY: -132, landRot: 10, landScale: 0.95, width: 260, height: 175, startRot: 18, zIndex: 15, flipX: true },
-  { id: 6, src: 'images/chicken_bites_transparent.webp', name: 'قلب الجبل بالمنتصف', landX: 0, landY: -152, landRot: 1, landScale: 1.08, width: 235, height: 235, startRot: -7, zIndex: 16 },
-  { id: 7, src: 'images/chicken_bites_transparent.webp', name: 'كتلة تسند القمة', landX: -16, landY: -178, landRot: 5, landScale: 1.02, width: 220, height: 220, startRot: 12, zIndex: 17 },
-  { id: 8, src: 'images/chicken_drumstick_single.webp', name: 'دبوس القمة الذهبي', landX: -2, landY: -204, landRot: 14, landScale: 1, width: 245, height: 165, startRot: 22, zIndex: 18 },
+  { id: 1, src: 'images/chicken_bites_transparent.webp', name: 'قطع مقرمشة قاع الفوهة يسار', landX: -42, landY: -88, landRot: -5, landScale: 1, width: 205, height: 205, startRot: -14, zIndex: 11 },
+  { id: 2, src: 'images/chicken_drumstick_single.webp', name: 'دبوس ذهبي قاع الفوهة يمين', landX: 48, landY: -92, landRot: 14, landScale: 0.92, width: 240, height: 160, startRot: 24, zIndex: 12, flipX: true },
+  { id: 3, src: 'images/chicken_bites_transparent.webp', name: 'قطع مقرمشة منتصف الفوهة', landX: -4, landY: -102, landRot: 2, landScale: 1.05, width: 235, height: 235, startRot: 8, zIndex: 13 },
+  { id: 4, src: 'images/chicken_bites_transparent.webp', name: 'طبقة وسطى يسار', landX: -44, landY: -132, landRot: -5, landScale: 1.02, width: 230, height: 230, startRot: -12, zIndex: 14 },
+  { id: 5, src: 'images/chicken_drumstick_single.webp', name: 'دبوس الطبقة الوسطى يمين', landX: 40, landY: -140, landRot: 10, landScale: 0.95, width: 260, height: 175, startRot: 18, zIndex: 15, flipX: true },
+  { id: 6, src: 'images/chicken_bites_transparent.webp', name: 'قلب الجبل بالمنتصف', landX: 0, landY: -160, landRot: 1, landScale: 1.08, width: 235, height: 235, startRot: -7, zIndex: 16 },
+  { id: 7, src: 'images/chicken_bites_transparent.webp', name: 'كتلة تسند القمة', landX: -20, landY: -186, landRot: 5, landScale: 1.02, width: 220, height: 220, startRot: 12, zIndex: 17 },
+  { id: 8, src: 'images/chicken_drumstick_single.webp', name: 'دبوس القمة الذهبي', landX: -2, landY: -212, landRot: 14, landScale: 1, width: 245, height: 165, startRot: 22, zIndex: 18 },
 ] as const;
 
 /** How far above its landing spot each piece starts its drop (px). */
@@ -281,7 +281,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
 
                 {/* Bucket interior (back rim) */}
                 <img
-                  src={asset('images/solid_bucket_full_v8.webp')}
+                  src={asset('images/solid_bucket_back.webp')}
                   alt="Solid Bucket Interior"
                   draggable={false}
                   className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
@@ -289,8 +289,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                 />
 
                 {/* Falling chicken pieces */}
-<div className="absolute inset-0 pointer-events-none" style={{ zIndex: 26, clipPath: 'inset(0 0 71% 0)', opacity: animationDone ? 0 : 1, transition: 'opacity 0.7s ease' }}>
-                <div className="absolute inset-0 flex items-center justify-center scale-[0.76] sm:scale-[1.0]">
+<div className="absolute inset-0 pointer-events-none" style={{ zIndex: 20, clipPath: 'polygon(6% 0%, 94% 0%, 94% 28%, 82% 100%, 18% 100%, 6% 28%)' }}>
+                <div className="absolute inset-0 flex items-center justify-center scale-[0.74] sm:scale-[0.96]">
                   {BUCKET_PIECES.map((piece, t) => (
                     <div
                       key={piece.id}
@@ -309,6 +309,16 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                 </div>
                 </div>
 
+
+                {/* Bucket front wall occludes the pile's lower half */}
+                <img
+                  src={asset('images/solid_bucket_front.webp')}
+                  alt="Solid Fried Chicken Official Bucket"
+                  draggable={false}
+                  fetchPriority="high"
+                  className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+                  style={{ zIndex: 25 }}
+                />
 
                 {/* Crumb particles layer */}
                 <div ref={particleRef} className="absolute inset-0 pointer-events-none" style={{ zIndex: 35 }} />
