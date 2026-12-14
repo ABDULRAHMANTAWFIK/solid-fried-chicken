@@ -81,7 +81,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenOrder }) => {
       {/* Background Campaign Photography with Parallax */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <img
-          src={asset('images/football_match_campaign.webp')}
+          src={asset('images/brand_crunch_macro.jpg')}
           alt="سوليد فرايد تشيكن"
           className="final-bg-photo w-full h-[120%] -top-[10%] object-cover object-center filter brightness-[0.25] contrast-125"
         />

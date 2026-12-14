@@ -40,7 +40,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
     return sum + priceNum * cartItem.quantity;
   }, 0);
 
-  const deliveryFee = orderType === 'delivery' ? 25 : 0;
+  const deliveryFee = orderType === 'delivery' ? 15 : 0;
   const total = subtotal + deliveryFee;
 
   const buildWhatsAppMessage = () => {

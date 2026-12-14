@@ -139,7 +139,7 @@ export const ALL_MENU_ITEMS: MenuItem[] = [
     englishSub: 'Super Family Mix (6 Chicken + 6 Strips)',
     category: 'وجبات العيلة والمجموعات',
     price: '670 جنيه',
-    badge: 'أفضل ميكس لسهرة الماتش ⚽',
+    badge: 'أفضل ميكس للسهرة 🔥',
     description: '٦ قطع دجاج مقلي كرسبي + ٦ قطع استربس كبار + باكت بطاطس عائلي + ٤ أرز بسمتي + ٤ تومية + ٤ كلوسلو + ٥ خبز.',
     spiceLevel: 2,
     image: asset('images/menu/super-family-mix-12.webp'),

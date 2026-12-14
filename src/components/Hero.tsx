@@ -289,7 +289,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                 />
 
                 {/* Falling chicken pieces */}
-<div className="absolute inset-0 flex items-center justify-center pointer-events-none scale-[0.7] sm:scale-100">
+<div className="absolute inset-0 flex items-center justify-center pointer-events-none scale-[0.6] sm:scale-[0.9]">
                   {BUCKET_PIECES.map((piece, t) => (
                     <div
                       key={piece.id}
