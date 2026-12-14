@@ -18,16 +18,26 @@ interface HeroProps {
  * place in the pile (landX/landY/landRot/landScale), back row first, so the
  * bucket fills up into a crispy mountain.
  */
+/**
+ * Balanced choreography (user feedback 14 Dec 2026): every piece starts
+ * directly above its own landing spot, inside the bucket mouth's width
+ * (mouth spans roughly x 46..434 on the 480px stage, centre 240), drops a
+ * short, readable distance and settles gently — nothing appears beside or
+ * outside the box, and the fall is calm instead of a fast rain.
+ */
 const BUCKET_PIECES = [
-  { id: 1, src: 'images/chicken_bites_transparent.webp', name: 'قطع دجاج مقرمشة ضخمة (قاع الفوهة يسار)', landX: -65, landY: -78, landRot: -8, landScale: 1.1, width: 240, height: 240, startX: -90, startY: -500, startRot: -25, zIndex: 11 },
-  { id: 2, src: 'images/chicken_drumstick_single.webp', name: 'دبوس دجاج ذهبي عريض (قاع الفوهة يمين)', landX: 55, landY: -82, landRot: 18, landScale: 0.82, width: 260, height: 175, startX: 110, startY: -520, startRot: 35, zIndex: 12, flipX: true },
-  { id: 3, src: 'images/chicken_bites_transparent.webp', name: 'قطع مقرمشة عملاقة منتصف الفوهة', landX: -5, landY: -90, landRot: 2, landScale: 1.15, width: 250, height: 250, startX: 0, startY: -530, startRot: 10, zIndex: 13 },
-  { id: 4, src: 'images/chicken_bites_transparent.webp', name: 'كتل مقرمشة عريضة ترتفع بالطبقة الوسطى يساراً', landX: -55, landY: -135, landRot: -6, landScale: 1.12, width: 250, height: 250, startX: -100, startY: -550, startRot: -20, zIndex: 14 },
-  { id: 5, src: 'images/chicken_drumstick_single.webp', name: 'دبوس ذهبي ضخم يتكئ بالطبقة الوسطى يميناً', landX: 45, landY: -145, landRot: 12, landScale: 0.88, width: 270, height: 185, startX: 90, startY: -560, startRot: 25, zIndex: 15, flipX: true },
-  { id: 6, src: 'images/chicken_bites_transparent.webp', name: 'قلب الجبل المقرمش بارتفاع شاهق بالمنتصف', landX: 0, landY: -165, landRot: 1, landScale: 1.2, width: 260, height: 260, startX: -15, startY: -570, startRot: -12, zIndex: 16 },
-  { id: 7, src: 'images/chicken_bites_transparent.webp', name: 'كتلة مقرمشة شامخة تسند القمة', landX: -22, landY: -200, landRot: 6, landScale: 1.15, width: 240, height: 240, startX: -40, startY: -590, startRot: 15, zIndex: 17 },
-  { id: 8, src: 'images/chicken_drumstick_single.webp', name: 'دبوس القمة الذهبي العملاق يعتلي قمة الجبل', landX: 12, landY: -235, landRot: 16, landScale: 0.98, width: 310, height: 210, startX: 30, startY: -630, startRot: 30, zIndex: 18 },
+  { id: 1, src: 'images/chicken_bites_transparent.webp', name: 'قطع مقرمشة قاع الفوهة يسار', landX: -52, landY: -104, landRot: -6, landScale: 1, width: 225, height: 225, startRot: -14, zIndex: 11 },
+  { id: 2, src: 'images/chicken_drumstick_single.webp', name: 'دبوس ذهبي قاع الفوهة يمين', landX: 48, landY: -108, landRot: 14, landScale: 0.92, width: 240, height: 160, startRot: 24, zIndex: 12, flipX: true },
+  { id: 3, src: 'images/chicken_bites_transparent.webp', name: 'قطع مقرمشة منتصف الفوهة', landX: -4, landY: -118, landRot: 2, landScale: 1.05, width: 235, height: 235, startRot: 8, zIndex: 13 },
+  { id: 4, src: 'images/chicken_bites_transparent.webp', name: 'طبقة وسطى يسار', landX: -44, landY: -148, landRot: -5, landScale: 1.02, width: 230, height: 230, startRot: -12, zIndex: 14 },
+  { id: 5, src: 'images/chicken_drumstick_single.webp', name: 'دبوس الطبقة الوسطى يمين', landX: 40, landY: -156, landRot: 10, landScale: 0.95, width: 260, height: 175, startRot: 18, zIndex: 15, flipX: true },
+  { id: 6, src: 'images/chicken_bites_transparent.webp', name: 'قلب الجبل بالمنتصف', landX: 0, landY: -176, landRot: 1, landScale: 1.08, width: 235, height: 235, startRot: -7, zIndex: 16 },
+  { id: 7, src: 'images/chicken_bites_transparent.webp', name: 'كتلة تسند القمة', landX: -20, landY: -202, landRot: 5, landScale: 1.02, width: 220, height: 220, startRot: 12, zIndex: 17 },
+  { id: 8, src: 'images/chicken_drumstick_single.webp', name: 'دبوس القمة الذهبي', landX: 14, landY: -228, landRot: 14, landScale: 1, width: 245, height: 165, startRot: 22, zIndex: 18 },
 ] as const;
+
+/** How far above its landing spot each piece starts its drop (px). */
+const DROP_HEIGHT = 215;
 
 export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
   const [animationDone, setAnimationDone] = useState(false);
@@ -58,9 +68,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
     const spawnCrumbs = (landX: number, landY: number) => {
       const layer = particleRef.current;
       if (!layer) return;
-      for (let r = 0; r < 5; r++) {
+      for (let r = 0; r < 3; r++) {
         const crumb = document.createElement('div');
-        const size = Math.random() * 6 + 4;
+        const size = Math.random() * 4 + 3;
         crumb.style.position = 'absolute';
         crumb.style.width = `${size}px`;
         crumb.style.height = `${size}px`;
@@ -72,7 +82,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
         crumb.style.zIndex = '35';
         layer.appendChild(crumb);
         const angle = (Math.random() * 140 + 200) * (Math.PI / 180);
-        const distance = Math.random() * 60 + 30;
+        const distance = Math.random() * 34 + 18;
         gsap.to(crumb, {
           x: Math.cos(angle) * distance,
           y: Math.sin(angle) * distance,
@@ -112,7 +122,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
         gsap.set(bucketRef.current, { x: centerOffset, opacity: 0, scale: isMobile ? 0.92 : 0.98 });
         BUCKET_PIECES.forEach((piece, t) => {
           const el = pieceRefs.current[t];
-          if (el) gsap.set(el, { x: piece.startX, y: piece.startY, rotation: piece.startRot, scale: piece.landScale * 0.8, opacity: 0 });
+          if (el) gsap.set(el, { x: piece.landX, y: piece.landY - (isMobile ? 150 : DROP_HEIGHT), rotation: piece.startRot, scale: piece.landScale * 0.94, opacity: 0 });
         });
         gsap.set(textColRef.current, { opacity: 0, x: isMobile ? 0 : 60 });
         gsap.set(ctaRef.current, { opacity: 0, y: 25 });
@@ -127,48 +137,33 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
         timelineRef.current = tl;
         // 1) The box appears first, centered — then the rain begins
         tl.to(bucketRef.current, { opacity: 1, scale: isMobile ? 1 : 1.08, duration: 0.45, ease: 'power3.out' }, 0);
-        const ready = Promise.all(
-          [
-            'images/solid_bucket_back.webp',
-            'images/solid_bucket_front.webp',
-            'images/chicken_drumstick_single.webp',
-            'images/chicken_bites_transparent.webp',
-          ].map(
-            (src) =>
-              new Promise<void>((resolve) => {
-                const img = new Image();
-                img.onload = () => resolve();
-                img.onerror = () => resolve();
-                img.src = asset(src);
-                if (img.complete) resolve();
-              })
-          )
-        );
-        Promise.race([ready, new Promise((r) => setTimeout(r, 1200))]).then(() => tl.play());
+        tl.play();
 
-        // The rain: one piece every 0.11s, gravity fall, squash, elastic settle,
-        // bucket shake and a burst of crumbs on every landing
+        // The drop, balanced: one piece every 0.24s, a calm 0.6s gravity
+        // fall straight into the mouth, a soft squash and gentle settle,
+        // a barely-there bucket nudge and a few crumbs on every landing.
         BUCKET_PIECES.forEach((piece, r) => {
           const el = pieceRefs.current[r];
           if (!el) return;
-          const at = 0.55 + r * 0.11;
-          tl.to(el, { opacity: 1, x: piece.landX, y: piece.landY, rotation: piece.landRot, scale: piece.landScale, duration: 0.32, ease: 'power3.in' }, at)
-            .to(el, { y: piece.landY + 5, duration: 0.05, ease: 'power1.in' }, at + 0.32)
-            .to(el, { y: piece.landY, duration: 0.16, ease: 'elastic.out(1.15, 0.5)' }, at + 0.37);
+          const at = 0.65 + r * 0.24;
+          tl.to(el, { opacity: 1, duration: 0.18, ease: 'power1.out' }, at)
+            .to(el, { y: piece.landY, rotation: piece.landRot, scale: piece.landScale, duration: 0.6, ease: 'power2.in' }, at)
+            .to(el, { y: piece.landY + 4, scaleY: piece.landScale * 0.96, duration: 0.09, ease: 'power1.out' }, at + 0.6)
+            .to(el, { y: piece.landY, scaleY: piece.landScale, duration: 0.35, ease: 'elastic.out(1, 0.55)' }, at + 0.69);
           tl.to(bucketRef.current, {
             keyframes: [
-              { y: 2.5, scale: isMobile ? 1.012 : 1.092, duration: 0.03 },
-              { y: -1.5, scale: isMobile ? 0.996 : 1.076, duration: 0.03 },
-              { y: 0, scale: isMobile ? 1 : 1.08, duration: 0.05 },
+              { y: 1.5, duration: 0.07, ease: 'power1.out' },
+              { y: 0, duration: 0.14, ease: 'power1.inOut' },
             ],
-          }, at + 0.32);
-          tl.add(() => spawnCrumbs(piece.landX, piece.landY), at + 0.32);
+          }, at + 0.6);
+          tl.add(() => spawnCrumbs(piece.landX, piece.landY), at + 0.6);
         });
 
-        // Bucket slides home, then the words arrive
-        tl.to(bucketRef.current, { x: 0, scale: 1, duration: 0.95, ease: 'power3.inOut' }, 2.0);
-        tl.to(textColRef.current, { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out' }, 2.35)
-          .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }, 2.6);
+        // A breath on the finished mountain, then the bucket parks aside
+        // and only then do the words arrive.
+        tl.to(bucketRef.current, { x: 0, scale: 1, duration: 1.05, ease: 'power3.inOut' }, 3.35);
+        tl.to(textColRef.current, { opacity: 1, x: 0, duration: 0.85, ease: 'power3.out' }, 3.8)
+          .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 4.05);
 
         gsap.to(stageWrapRef.current, {
           y: 55,
