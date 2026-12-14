@@ -26,7 +26,7 @@ interface HeroProps {
  * outside the box, and the fall is calm instead of a fast rain.
  */
 const BUCKET_PIECES = [
-  { id: 1, src: 'images/chicken_bites_transparent.webp', name: 'قطع مقرمشة قاع الفوهة يسار', landX: -52, landY: -104, landRot: -6, landScale: 1, width: 225, height: 225, startRot: -14, zIndex: 11 },
+  { id: 1, src: 'images/chicken_bites_transparent.webp', name: 'قطع مقرمشة قاع الفوهة يسار', landX: -42, landY: -104, landRot: -5, landScale: 1, width: 205, height: 205, startRot: -14, zIndex: 11 },
   { id: 2, src: 'images/chicken_drumstick_single.webp', name: 'دبوس ذهبي قاع الفوهة يمين', landX: 48, landY: -108, landRot: 14, landScale: 0.92, width: 240, height: 160, startRot: 24, zIndex: 12, flipX: true },
   { id: 3, src: 'images/chicken_bites_transparent.webp', name: 'قطع مقرمشة منتصف الفوهة', landX: -4, landY: -118, landRot: 2, landScale: 1.05, width: 235, height: 235, startRot: 8, zIndex: 13 },
   { id: 4, src: 'images/chicken_bites_transparent.webp', name: 'طبقة وسطى يسار', landX: -44, landY: -148, landRot: -5, landScale: 1.02, width: 230, height: 230, startRot: -12, zIndex: 14 },
@@ -289,10 +289,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                 />
 
                 {/* Falling chicken pieces */}
-                <div
-                  className="absolute inset-0 flex items-center justify-center pointer-events-none scale-[0.7] sm:scale-100"
-                  style={{ clipPath: 'polygon(9.5% 0%, 90.5% 0%, 90.5% 26%, 80% 100%, 20% 100%, 9.5% 26%)' }}
-                >
+<div className="absolute inset-0 flex items-center justify-center pointer-events-none scale-[0.7] sm:scale-100">
                   {BUCKET_PIECES.map((piece, t) => (
                     <div
                       key={piece.id}
@@ -325,7 +322,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
 
                 {animationDone && (
                   <>
-                    <div className="absolute -bottom-4 right-1 sm:-right-4 bg-zinc-900/95 border-2 border-[#E60012] p-3.5 sm:p-4 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.9)] flex items-center gap-3 z-30">
+                    <div className="absolute -bottom-4 right-2 sm:-right-4 bg-zinc-900/95 border-2 border-[#E60012] p-3.5 sm:p-4 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.9)] flex items-center gap-3 z-30">
                       <div className="w-11 h-11 rounded-xl bg-[#E60012] flex items-center justify-center font-headline text-xl text-white shadow-md shrink-0">
                         ٤٨<span className="text-[10px]">س</span>
                       </div>
@@ -334,7 +331,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onNavigateMenu }) => {
                         <div className="text-zinc-400 text-[10px] sm:text-xs mt-0.5">طعم واصل لحد العظم</div>
                       </div>
                     </div>
-                    <div className="absolute -top-4 left-1 sm:-left-4 bg-black/90 border border-yellow-500/50 px-3.5 py-2 rounded-xl shadow-2xl flex items-center gap-2 z-30">
+                    <div className="absolute top-1 left-2 sm:-top-4 sm:-left-4 bg-black/90 border border-yellow-500/50 px-3.5 py-2 rounded-xl shadow-2xl flex items-center gap-2 z-30">
                       <span className="text-lg">🍗</span>
                       <div>
                         <span className="font-headline text-yellow-400 text-sm sm:text-base">١٠٠٪</span>
